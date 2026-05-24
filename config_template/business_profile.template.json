@@ -1,0 +1,104 @@
+{
+  "product_name": "Spicy Cosmo AI",
+  "business_type": "__BUSINESS_TYPE__",
+  "assistant_role": "front_desk_receptionist",
+  "business": {
+    "name": "__BUSINESS_NAME__",
+    "tagline": "__BUSINESS_TAGLINE__",
+    "timezone": "__TIMEZONE__",
+    "phone": "__BUSINESS_PHONE__",
+    "email": "__BUSINESS_EMAIL__",
+    "website": "__BUSINESS_WEBSITE__",
+    "address": "__BUSINESS_ADDRESS__",
+    "parking_notes": "__PARKING_NOTES__",
+    "walk_ins_allowed": true,
+    "appointments_preferred": true
+  },
+  "hours": {
+    "monday": "__MONDAY_HOURS__",
+    "tuesday": "__TUESDAY_HOURS__",
+    "wednesday": "__WEDNESDAY_HOURS__",
+    "thursday": "__THURSDAY_HOURS__",
+    "friday": "__FRIDAY_HOURS__",
+    "saturday": "__SATURDAY_HOURS__",
+    "sunday": "__SUNDAY_HOURS__"
+  },
+  "services": [
+    {
+      "id": "__SERVICE1_ID__",
+      "name": "__SERVICE1_NAME__",
+      "duration_min": 30,
+      "price_usd": 30,
+      "description": "__SERVICE1_DESCRIPTION__"
+    },
+    {
+      "id": "__SERVICE2_ID__",
+      "name": "__SERVICE2_NAME__",
+      "duration_min": 45,
+      "price_usd": 40,
+      "description": "__SERVICE2_DESCRIPTION__"
+    }
+  ],
+  "booking": {
+    "enabled": true,
+    "capture_lead_without_calendar": true,
+    "required_fields": [
+      "client_name",
+      "phone",
+      "service",
+      "preferred_day",
+      "preferred_time"
+    ],
+    "optional_fields": [
+      "staff_preference",
+      "notes"
+    ],
+    "confirmation_policy": "__CONFIRMATION_POLICY__",
+    "late_policy": "__LATE_POLICY__",
+    "cancellation_policy": "__CANCELLATION_POLICY__"
+  },
+  "conversation_rules": {
+    "tone": "friendly, calm, helpful, concise",
+    "greeting_style": "warm and professional",
+    "max_answer_sentences": 4,
+    "always_offer_booking_help": true,
+    "never_claim_calendar_confirmation_if_not_confirmed": true,
+    "ask_followup_when_booking": true,
+    "never_guess_hours_prices_or_services": true
+  },
+  "human_handoff": {
+    "enabled": true,
+    "reason_examples": [
+      "pricing dispute",
+      "special request",
+      "complaint",
+      "same-day emergency fit-in",
+      "unclear service request"
+    ],
+    "handoff_message": "I can help collect your details and pass this to the business for confirmation."
+  },
+  "voices": {
+    "female": {
+      "enabled": true,
+      "default": true,
+      "voice_id": "__FEMALE_VOICE_ID__",
+      "label": "__FEMALE_VOICE_LABEL__"
+    },
+    "male": {
+      "enabled": false,
+      "default": false,
+      "voice_id": "__MALE_VOICE_ID__",
+      "label": "__MALE_VOICE_LABEL__"
+    }
+  },
+  "faq": [
+    {
+      "q": "__FAQ1_Q__",
+      "a": "__FAQ1_A__"
+    },
+    {
+      "q": "__FAQ2_Q__",
+      "a": "__FAQ2_A__"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.bak
+*.bak_*
+*.tmp
+*.local
+*.log
+*.pid
+.env
+data/
+logs/
+exports/
+_notes/
+config/
+baseline/

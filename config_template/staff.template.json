@@ -1,0 +1,39 @@
+{
+  "shop_schedule_mode": "shared_store_hours",
+  "launch_mode": {
+    "calendar_starts_empty": true,
+    "allow_future_seed_import": true,
+    "notes": "Do not require historical bookings before launch. Add upcoming appointments only when go-live is near."
+  },
+  "staff": [
+    {
+      "id": "__STAFF1_ID__",
+      "display_name": "__STAFF1_NAME__",
+      "active": true,
+      "inherits_store_hours": true,
+      "accepting_bookings": true,
+      "supported_service_ids": [
+        "__SERVICE1_ID__",
+        "__SERVICE2_ID__"
+      ],
+      "manual_blocks": []
+    },
+    {
+      "id": "__STAFF2_ID__",
+      "display_name": "__STAFF2_NAME__",
+      "active": true,
+      "inherits_store_hours": true,
+      "accepting_bookings": true,
+      "supported_service_ids": [
+        "__SERVICE1_ID__",
+        "__SERVICE2_ID__"
+      ],
+      "manual_blocks": []
+    }
+  ],
+  "notes": {
+    "rename_staff_to_barbers_for_barber_shops": true,
+    "rename_staff_to_providers_for_clinics": true,
+    "rename_staff_to_attorneys_for_law_offices": true
+  }
+}

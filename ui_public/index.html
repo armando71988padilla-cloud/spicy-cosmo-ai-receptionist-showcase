@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goodfellas Barber Shop — Reception Chat</title>
+<style>
+:root{
+  --bg:#171311; --bg2:#221b17; --panel:#241c18; --panel2:#2c221c;
+  --line:#4d3a2d; --text:#f5eee6; --muted:#c7b29d; --cream:#efe2d0;
+  --gold:#c89b5a; --red:#b13c34; --blue:#2f5a86; --green:#40684d;
+  --shadow:0 18px 50px rgba(0,0,0,.34);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0; min-height:100%;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(200,155,90,.10), transparent 30%),
+    linear-gradient(180deg, #1b1512 0%, #120f0d 100%);
+  color:var(--text);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.07;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+.wrap{max-width:1120px; margin:0 auto; padding:28px 18px 40px}
+.hero{
+  position:relative; overflow:hidden; margin-bottom:18px; padding:22px 22px 18px 30px;
+  border:1px solid rgba(200,155,90,.28); border-radius:24px; box-shadow:var(--shadow);
+  background:
+    linear-gradient(135deg, rgba(239,226,208,.06), rgba(200,155,90,.05)),
+    linear-gradient(180deg, rgba(36,28,24,.96), rgba(24,19,17,.96));
+}
+.hero::before{
+  content:""; position:absolute; inset:0 auto 0 0; width:10px;
+  background:repeating-linear-gradient(
+    180deg,
+    #dce4ec 0 16px,
+    #c13a34 16px 32px,
+    #efe8dc 32px 48px,
+    #2f567f 48px 64px
+  );
+}
+.hero-grid{
+  display:grid; grid-template-columns:1.5fr auto; gap:14px; align-items:start;
+}
+.kicker{
+  display:inline-flex; align-items:center; gap:10px; margin-bottom:8px;
+  font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold);
+}
+.kicker::before{content:""; width:36px; height:1px; background:linear-gradient(90deg,var(--gold),transparent)}
+.title h1{
+  margin:0; font-size:clamp(28px,4vw,42px); line-height:1.03; letter-spacing:.02em;
+  font-family:Georgia,"Times New Roman",serif; color:var(--cream);
+}
+.title p{margin:10px 0 0; max-width:760px; color:var(--muted); line-height:1.55; font-size:15px}
+.actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; align-items:flex-start}
+.pill{
+  display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:10px 14px;
+  border-radius:999px; border:1px solid rgba(200,155,90,.25);
+  background:rgba(255,255,255,.04); color:var(--text); font-size:13px;
+}
+.pill.dot::before{
+  content:""; width:8px; height:8px; border-radius:50%;
+  background:var(--green); box-shadow:0 0 0 4px rgba(64,104,77,.18);
+}
+.btnrow{display:flex; gap:10px; flex-wrap:wrap}
+button,textarea{font:inherit}
+button{
+  border:1px solid #6a5240; border-radius:14px; padding:12px 16px; cursor:pointer;
+  color:var(--cream); background:linear-gradient(180deg,#3a2d25,#2b221c);
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+button:hover{border-color:var(--gold)}
+button:disabled{opacity:.55; cursor:not-allowed}
+button.primary{
+  background:linear-gradient(180deg,#c89b5a,#a87a3e);
+  border-color:#d6ad72; color:#1b140f; font-weight:700;
+}
+.shell{
+  border:1px solid rgba(200,155,90,.22); border-radius:24px; overflow:hidden;
+  background:linear-gradient(180deg, rgba(36,28,24,.95), rgba(26,20,18,.98));
+  box-shadow:var(--shadow);
+}
+.shelltop{
+  display:flex; justify-content:space-between; gap:12px; align-items:center;
+  padding:16px 18px; border-bottom:1px solid rgba(200,155,90,.16);
+}
+.eyebrow{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold)}
+.sub{color:var(--muted); font-size:14px}
+#chatlog{
+  min-height:480px; max-height:64vh; overflow:auto;
+  display:flex; flex-direction:column; gap:14px; padding:18px;
+}
+.msg{
+  max-width:min(82%,760px); padding:14px 15px 13px; border-radius:18px;
+  white-space:pre-wrap; line-height:1.6; border:1px solid var(--line);
+  box-shadow:0 10px 26px rgba(0,0,0,.14);
+}
+.msg .meta{
+  font-size:11px; text-transform:uppercase; letter-spacing:.12em; margin-bottom:7px;
+}
+.msg.user{
+  align-self:flex-end;
+  background:linear-gradient(180deg, rgba(47,90,134,.30), rgba(47,90,134,.18));
+  border-color:rgba(90,127,175,.42);
+}
+.msg.bot{
+  align-self:flex-start;
+  background:linear-gradient(180deg, rgba(200,155,90,.14), rgba(200,155,90,.07));
+  border-color:rgba(200,155,90,.32);
+}
+.msg.user .meta{color:#b8d1f0}
+.msg.bot .meta{color:#e2c08d}
+.composer{
+  display:grid; grid-template-columns:1fr auto; gap:12px; padding:18px;
+  border-top:1px solid rgba(200,155,90,.16);
+}
+textarea{
+  width:100%; min-height:96px; resize:vertical; padding:14px 15px;
+  border-radius:18px; border:1px solid #6a5240; outline:none;
+  background:rgba(13,10,9,.44); color:var(--text);
+}
+textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,155,90,.12)}
+textarea::placeholder{color:#ab9480}
+.sendwrap{display:flex; flex-direction:column; gap:10px; align-self:end}
+.hint{max-width:260px; color:var(--muted); font-size:12px; line-height:1.45; text-align:right}
+.status{
+  margin:0 18px 18px; padding:12px 14px; border-radius:14px;
+  border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--muted);
+}
+.status.ok{color:#d7c5b2; border-color:rgba(200,155,90,.22)}
+.status.loading{color:#f1d7a8; border-color:rgba(200,155,90,.36); background:rgba(200,155,90,.08)}
+.status.error{color:#ffd6d2; border-color:rgba(177,60,52,.50); background:rgba(177,60,52,.13)}
+@media (max-width:820px){
+  .hero-grid,.composer{grid-template-columns:1fr}
+  .actions{justify-content:flex-start}
+  .sendwrap{align-self:stretch}
+  .hint{max-width:none; text-align:left}
+  .msg{max-width:100%}
+}
+
+/* --- RC1 chat quick chips --- */
+.quickChips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:0 18px 18px;
+}
+.quickChip{
+  border:1px solid rgba(200,155,90,.24);
+  background:rgba(255,255,255,.04);
+  color:var(--cream);
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:13px;
+  cursor:pointer;
+  transition:transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.quickChip:hover{
+  transform:translateY(-1px);
+  border-color:var(--gold);
+  background:rgba(200,155,90,.10);
+}
+.msgPop{
+  animation:msgPop .18s ease-out;
+}
+@keyframes msgPop{
+  from{opacity:0; transform:translateY(6px)}
+  to{opacity:1; transform:translateY(0)}
+}
+#sendBtn{
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+#sendBtn:hover{
+  transform:translateY(-1px);
+}
+.voiceRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+#micBtn{
+  min-width:150px;
+}
+.voicePill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(200,155,90,.25);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  font-size:13px;
+}
+.voicePill::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+.voicePill.ok::before{
+  background:var(--green);
+  box-shadow:0 0 0 4px rgba(64,104,77,.18);
+}
+.voicePill.live::before{
+  background:var(--gold);
+  box-shadow:0 0 0 4px rgba(200,155,90,.18);
+}
+.voicePill.bad::before{
+  background:var(--red);
+  box-shadow:0 0 0 4px rgba(177,60,52,.18);
+}
+
+
+/* --- RC1 status barber-pole polish --- */
+.status{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.status::before{
+  content:"";
+  flex:0 0 12px;
+  width:12px;
+  height:12px;
+  border-radius:999px;
+}
+.status.ok::before{
+  background:var(--green);
+  box-shadow:0 0 0 4px rgba(64,104,77,.18);
+}
+.status.error::before{
+  background:var(--red);
+  box-shadow:0 0 0 4px rgba(177,60,52,.18);
+}
+.status.loading::before{
+  border-radius:999px;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      #dce4ec 0 4px,
+      #c13a34 4px 8px,
+      #efe8dc 8px 12px,
+      #2f567f 12px 16px
+    );
+  box-shadow:0 0 0 4px rgba(200,155,90,.12);
+  animation:barberSpin .9s linear infinite;
+}
+@keyframes barberSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+
+
+/* --- RC1 business footer --- */
+.bizFooter{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.bizCard{
+  border:1px solid rgba(200,155,90,.18);
+  background:linear-gradient(180deg, rgba(36,28,24,.92), rgba(26,20,18,.96));
+  border-radius:18px;
+  padding:14px 15px;
+  box-shadow:var(--shadow);
+}
+.bizLabel{
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.bizValue{
+  color:var(--cream);
+  line-height:1.5;
+  font-size:14px;
+}
+@media (max-width:820px){
+  .bizFooter{grid-template-columns:1fr}
+}
+
+
+/* --- RC1 live health badge --- */
+.pill.live-online::before,
+.pill.live-offline::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+.pill.live-online::before{
+  background:var(--green);
+  box-shadow:0 0 0 4px rgba(64,104,77,.18);
+}
+.pill.live-offline::before{
+  background:var(--red);
+  box-shadow:0 0 0 4px rgba(177,60,52,.18);
+}
+
+
+/* --- RC1 shop mark --- */
+.shopMark{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+}
+.shopSeal{
+  position:relative;
+  width:54px;
+  height:54px;
+  border-radius:999px;
+  border:1px solid rgba(200,155,90,.34);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), transparent 45%),
+    linear-gradient(180deg, rgba(36,28,24,.98), rgba(22,17,15,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.24);
+  overflow:hidden;
+}
+.shopSeal::before{
+  content:"";
+  position:absolute;
+  inset:8px;
+  border-radius:999px;
+  border:1px solid rgba(200,155,90,.22);
+}
+.shopSeal::after{
+  content:"";
+  position:absolute;
+  top:10px;
+  bottom:10px;
+  left:22px;
+  width:10px;
+  border-radius:999px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #dce4ec 0 7px,
+      #c13a34 7px 14px,
+      #efe8dc 14px 21px,
+      #2f567f 21px 28px
+    );
+  box-shadow:0 0 0 1px rgba(255,255,255,.06);
+}
+.shopWordmark{
+  display:flex;
+  flex-direction:column;
+  line-height:1.05;
+}
+.shopWordmark strong{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:20px;
+  color:var(--cream);
+  letter-spacing:.03em;
+}
+.shopWordmark span{
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  margin-top:4px;
+}
+
+
+/* --- RC1 luxury form polish --- */
+input, select, textarea{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.04),
+    0 10px 24px rgba(0,0,0,.14);
+  transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+input:hover, select:hover, textarea:hover{
+  border-color:rgba(200,155,90,.42);
+}
+input:focus, select:focus, textarea:focus{
+  transform:translateY(-1px);
+}
+select{
+  appearance:none;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  padding-right:40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--gold) 50%),
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size:6px 6px, 6px 6px;
+  background-repeat:no-repeat;
+}
+button:active{
+  transform:translateY(1px);
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-grid">
+      <div class="title">
+        <div class="kicker">Goodfellas Barber Shop</div>
+          <div class="shopMark">
+            <div class="shopSeal" aria-hidden="true"></div>
+            <div class="shopWordmark">
+              <strong>Goodfellas</strong>
+              <span>Classic Barber Co.</span>
+            </div>
+          </div>
+
+        <h1>Classic cuts. Clean booking. Front desk charm.</h1>
+        <p>Old-school barbershop feel, modern booking flow. Ask about openings, book a cut, reschedule, cancel, or send a special request to the shop.</p>
+      </div>
+      <div class="actions">
+        <span id="sessionPill" class="pill dot">session: loading</span>
+        <span id="livePill" class="pill live-offline">Front Desk Offline</span>
+        <div class="btnrow">
+          <button id="resetSessionBtn" type="button">New Guest</button>
+          <button id="clearChatBtn" type="button">Clear Thread</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="shelltop">
+      <div>
+        <div class="eyebrow">Reception Console</div>
+        <div class="sub">Guest-facing booking chat for Goodfellas Barber Shop</div>
+      </div>
+      <span class="pill">Spicy Cosmo RC1</span>
+    </div>
+
+    <div id="chatlog"></div>
+
+    <div class="composer">
+      <textarea id="message" placeholder="Try: I want a classic haircut with Ryan next Wednesday around 2ish. My name is Marcus Lane and my phone is 361-555-2222."></textarea>
+      <div class="sendwrap">
+        <div class="voiceRow">
+          <button id="micBtn" type="button" title="Tap to talk">🎙 Tap to Talk</button>
+          <span id="voicePill" class="voicePill ok">Voice ready</span>
+          <button id="speakToggleBtn" type="button" title="Toggle voice replies">🔈 Voice On</button>
+          <button id="replayVoiceBtn" type="button" title="Replay last reply">↺ Replay</button>
+        </div>
+        <button id="sendBtn" class="primary" type="button">Send to Front Desk</button>
+        <div class="hint">Press <strong>Enter</strong> to send. Use <strong>Shift + Enter</strong> for a new line. Tap <strong>Tap to Talk</strong> to dictate, then review or send.</div>
+      </div>
+    </div>
+
+    <div class="quickChips">
+      <button class="quickChip" type="button" data-fill="What openings do you have today for a classic haircut with Ryan?">Ask for openings</button>
+      <button class="quickChip" type="button" data-fill="I want a classic haircut with Ryan tomorrow at 2pm. My name is Marcus Lane and my phone is 361-555-2222.">Book a cut</button>
+      <button class="quickChip" type="button" data-fill="Move my appointment to 4pm.">Reschedule</button>
+      <button class="quickChip" type="button" data-fill="Cancel it.">Cancel</button>
+    </div>
+
+    <div id="status" class="status ok">Ready for the next guest.</div>
+  </div>
+
+  <div class="bizFooter">
+    <div class="bizCard">
+      <div class="bizLabel">Call the Shop</div>
+      <div class="bizValue">(361) 765-3836</div>
+    </div>
+    <div class="bizCard">
+      <div class="bizLabel">Visit</div>
+      <div class="bizValue">6062 Holly Rd, Corpus Christi, TX 78412</div>
+    </div>
+    <div class="bizCard">
+      <div class="bizLabel">Shop Notes</div>
+      <div class="bizValue">Walk-ins welcome when available. Appointments preferred.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://api.example.com/chat";
+const HEALTH = "https://api.example.com/health";
+const SESSION_KEY = "spicy_cosmo_trial_session_id";
+const CHAT_KEY = "spicy_cosmo_trial_chatlog";
+
+function makeSessionId() {
+  return "trial_" + Math.random().toString(36).slice(2, 10);
+}
+function getSessionId() {
+  let id = localStorage.getItem(SESSION_KEY);
+  if (!id) {
+    id = makeSessionId();
+    localStorage.setItem(SESSION_KEY, id);
+  }
+  return id;
+}
+function setSessionId(id) {
+  localStorage.setItem(SESSION_KEY, id);
+  document.getElementById("sessionPill").textContent = "session: " + id;
+}
+function setStatus(text, mode="ok") {
+  const el = document.getElementById("status");
+  el.textContent = text;
+  el.className = "status " + mode;
+}
+function setBusy(isBusy) {
+  const btn = document.getElementById("sendBtn");
+  const box = document.getElementById("message");
+
+  if (!btn.dataset.defaultText) {
+    btn.dataset.defaultText = btn.textContent;
+  }
+
+  btn.disabled = isBusy;
+  box.disabled = isBusy;
+  btn.textContent = isBusy ? "Sending..." : btn.dataset.defaultText;
+}
+function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function extractSlotOptions(text) {
+  const raw = String(text || "");
+  if (!/(Which one works best for you|Want me to lock one of those in|Want me to lock that in|I just need the slot you want|Pick what works best for you)/i.test(raw)) {
+    return [];
+  }
+  const matches = raw.match(/[A-Z][A-Za-z]+ at \d{1,2}:\d{2}(?:\s?[AP]M)?/g) || [];
+  return [...new Set(matches)];
+}
+
+function disableAllSlotChips() {
+  document.querySelectorAll(".slotChip").forEach(btn => {
+    btn.disabled = true;
+    btn.style.opacity = "0.55";
+    btn.style.cursor = "not-allowed";
+    btn.style.pointerEvents = "none";
+  });
+}
+
+function chooseSuggestedSlot(slotLabel) {
+  disableAllSlotChips();
+  const box = document.getElementById("message");
+  if (!box) return;
+  box.value = slotLabel + " works for me.";
+  sendMessage();
+}
+
+function addMsg(role, text) {
+  const log = document.getElementById("chatlog");
+  const wrap = document.createElement("div");
+  wrap.className = "msg msgPop " + role;
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = role === "user" ? "Guest" : "Goodfellas Reception";
+
+  const body = document.createElement("div");
+  body.textContent = text;
+
+  wrap.appendChild(meta);
+  wrap.appendChild(body);
+
+  if (role === "bot") disableAllSlotChips();
+  const slots = role === "bot" ? extractSlotOptions(text) : [];
+  if (slots.length) {
+    const chipRow = document.createElement("div");
+    chipRow.style.marginTop = "10px";
+    chipRow.style.display = "flex";
+    chipRow.style.flexWrap = "wrap";
+    chipRow.style.gap = "8px";
+    chipRow.innerHTML = slots.map(slot => `<button type="button" class="quickChip slotChip" onclick="chooseSuggestedSlot(${JSON.stringify(slot).replace(/"/g, "&quot;")})">${escapeHtml(slot)}</button>`).join("");
+    wrap.appendChild(chipRow);
+  }
+
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+  if (role === "bot") {
+    window.__lastBotReply = text;
+    if (typeof refreshVoiceReplyButtons === "function") refreshVoiceReplyButtons();
+    if (typeof window.maybeSpeakReply === "function") window.maybeSpeakReply(text);
+  }
+}
+function saveChat() {
+  localStorage.setItem(CHAT_KEY, document.getElementById("chatlog").innerHTML);
+}
+function restoreChat() {
+  const html = localStorage.getItem(CHAT_KEY);
+  if (html) document.getElementById("chatlog").innerHTML = html;
+}
+function clearChat() {
+  document.getElementById("chatlog").innerHTML = "";
+  localStorage.removeItem(CHAT_KEY);
+}
+let activeTurnId = 0;
+let inflightChat = false;
+async function sendMessage() {
+  if (inflightChat) return;
+
+  const box = document.getElementById("message");
+  const message = box.value.trim();
+  if (!message) return;
+
+  inflightChat = true;
+  const turnId = ++activeTurnId;
+
+  addMsg("user", message);
+  saveChat();
+  box.value = "";
+  setBusy(true);
+  setStatus("Sending to the front desk...", "loading");
+
+  try {
+    const sessionId = getSessionId();
+    const res = await fetch(API, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ session_id: sessionId, message })
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "request failed");
+
+    if (turnId !== activeTurnId) return;
+
+    if (data.session_id) setSessionId(data.session_id);
+    const replyText = data.reply || "(no reply)";
+    addMsg("bot", replyText);
+    window.__lastBotReply = replyText;
+    saveChat();
+    setStatus("Front desk replied.", "ok");
+
+    if (typeof window.maybeSpeakReply === "function") {
+      window.maybeSpeakReply(replyText, turnId);
+    }
+  } catch (e) {
+    addMsg("bot", "We hit a front desk system snag. Please try again.");
+    saveChat();
+    setStatus("Error: " + e, "error");
+  } finally {
+    inflightChat = false;
+    setBusy(false);
+    document.getElementById("message").focus();
+  }
+}
+
+document.getElementById("sendBtn").addEventListener("click", sendMessage);
+document.getElementById("message").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+document.getElementById("clearChatBtn").addEventListener("click", () => {
+  clearChat();
+  setStatus("Chat cleared.", "ok");
+});
+document.getElementById("resetSessionBtn").addEventListener("click", () => {
+  const id = makeSessionId();
+  setSessionId(id);
+  clearChat();
+  setStatus("Started a fresh session.", "ok");
+});
+
+document.querySelectorAll(".quickChip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const box = document.getElementById("message");
+    box.value = btn.dataset.fill || "";
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+    setStatus("Prompt loaded. Tweak it or send it.", "ok");
+  });
+});
+
+
+function setLivePill(ok) {
+  const el = document.getElementById("livePill");
+  if (!el) return;
+  el.className = "pill " + (ok ? "live-online" : "live-offline");
+  el.textContent = ok ? "Front Desk Online" : "Front Desk Offline";
+}
+
+async function pingHealth() {
+  try {
+    const res = await fetch(HEALTH, { cache: "no-store" });
+    setLivePill(res.ok);
+  } catch {
+    setLivePill(false);
+  }
+}
+
+setSessionId(getSessionId());
+restoreChat();
+pingHealth();
+setInterval(pingHealth, 15000);
+
+if (!document.getElementById("chatlog").children.length) {
+  addMsg("bot", "Welcome to Goodfellas Barber Shop. I can help with openings, bookings, reschedules, cancellations, or special requests.");
+  saveChat();
+}
+</script>
+
+<script>
+(function () {
+  const box = document.getElementById("message");
+  const micBtn = document.getElementById("micBtn");
+  const voicePill = document.getElementById("voicePill");
+  if (!box || !micBtn || !voicePill) return;
+
+  const supportsSTT = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const supportsTTS = true;
+  const VOICE_TTS = "https://voice.example.com/tts";
+  const LOCAL_STT = "http://127.0.0.1:8895/transcribe_audio";
+let currentVoiceAudio = null;
+let currentVoiceAbort = null;
+let currentVoiceTurnId = 0;
+  const speakToggleBtn = document.getElementById("speakToggleBtn");
+  const replayVoiceBtn = document.getElementById("replayVoiceBtn");
+  let voiceRepliesMuted = localStorage.getItem("spicy_cosmo_voice_muted") === "1";
+  window.__lastBotReply = window.__lastBotReply || "";
+
+  function refreshVoiceReplyButtons() {
+    if (speakToggleBtn) {
+      speakToggleBtn.disabled = !supportsTTS;
+      speakToggleBtn.textContent = voiceRepliesMuted ? "🔇 Voice Off" : "🔈 Voice On";
+    }
+    if (replayVoiceBtn) {
+      replayVoiceBtn.disabled = !supportsTTS || !window.__lastBotReply;
+    }
+  }
+
+  async function speakReply(text, turnId) {
+    if (!supportsTTS || voiceRepliesMuted || !text) return;
+
+    currentVoiceTurnId = Number(turnId || 0);
+
+    try {
+      if (currentVoiceAbort) {
+        try { currentVoiceAbort.abort(); } catch (_) {}
+        currentVoiceAbort = null;
+      }
+
+      if (currentVoiceAudio) {
+        try { currentVoiceAudio.pause(); } catch (_) {}
+        currentVoiceAudio.currentTime = 0;
+        currentVoiceAudio = null;
+      }
+
+      const controller = new AbortController();
+      currentVoiceAbort = controller;
+
+      const res = await fetch(VOICE_TTS, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ text: String(text).slice(0, 700) }),
+        signal: controller.signal
+      });
+
+      if (turnId && turnId !== activeTurnId) return;
+      if (!res.ok) throw new Error("voice_http_" + res.status);
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      currentVoiceAudio = audio;
+
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        if (currentVoiceAudio === audio) currentVoiceAudio = null;
+        currentVoiceAbort = null;
+      };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        if (currentVoiceAudio === audio) currentVoiceAudio = null;
+        currentVoiceAbort = null;
+      };
+
+      await audio.play();
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      currentVoiceAbort = null;
+      if (typeof setStatus === "function") {
+        setStatus("Citadel voice unavailable. Text still works.", "error");
+      }
+    }
+  }
+
+  window.maybeSpeakReply = speakReply;
+
+  function setVoicePill(text, mode) {
+    voicePill.textContent = text;
+    voicePill.className = "voicePill " + mode;
+  }
+
+  function pickRecordingMimeType() {
+    const types = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4",
+      "audio/mpeg"
+    ];
+    for (const t of types) {
+      try {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) {
+          return t;
+        }
+      } catch (_) {}
+    }
+    return "";
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = function () {
+        const out = String(reader.result || "");
+        const comma = out.indexOf(",");
+        resolve(comma >= 0 ? out.slice(comma + 1) : out);
+      };
+      reader.onerror = function () {
+        reject(reader.error || new Error("file_reader_failed"));
+      };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  if (!supportsSTT) {
+    micBtn.disabled = true;
+    setVoicePill(supportsTTS ? "Mic unavailable here" : "Voice unavailable here", "bad");
+    return;
+  }
+
+  let listening = false;
+  let mediaRecorder = null;
+  let mediaStream = null;
+  let recordedChunks = [];
+
+  function cleanupMedia() {
+    if (mediaStream) {
+      try {
+        mediaStream.getTracks().forEach(function (track) { track.stop(); });
+      } catch (_) {}
+    }
+    mediaStream = null;
+    mediaRecorder = null;
+    recordedChunks = [];
+  }
+
+  async function transcribeBlob(blob, mimeType) {
+    try {
+      setVoicePill("Transcribing…", "live");
+      if (typeof setStatus === "function") {
+        setStatus("Transcribing your request…", "loading");
+      }
+
+      const audio_b64 = await blobToBase64(blob);
+      const res = await fetch(LOCAL_STT, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          audio_b64: audio_b64,
+          mime_type: mimeType || blob.type || "audio/webm"
+        })
+      });
+
+      const data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        throw new Error((data && data.error) ? String(data.error) : ("stt_http_" + res.status));
+      }
+      if (data && data.ok === false) {
+        throw new Error(String(data.error || "stt_failed"));
+      }
+
+      const transcript = String(
+        (data && (data.text || data.transcript || data.result || data.output)) || ""
+      ).trim();
+
+      box.value = transcript;
+
+      if (transcript) {
+        setVoicePill("Voice captured", "ok");
+        if (typeof setStatus === "function") {
+          setStatus("Voice captured. Review it or tap Send to Front Desk.", "ok");
+        }
+        box.focus();
+      } else {
+        setVoicePill("Voice ready", "ok");
+        if (typeof setStatus === "function") {
+          setStatus("Voice stopped. Nothing captured.", "ok");
+        }
+      }
+    } catch (err) {
+      setVoicePill("Voice error", "bad");
+      if (typeof setStatus === "function") {
+        setStatus("Voice error: " + (err && err.message ? err.message : "unknown") + ". Text still works normally.", "error");
+      }
+    }
+  }
+
+  micBtn.addEventListener("click", async function () {
+    if (listening) {
+      try {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      } catch (_) {}
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chosenMimeType = "";
+
+      recordedChunks = [];
+      mediaStream = stream;
+
+      mediaStream.getAudioTracks().forEach(function (track) {
+        track.onended = function () {
+          if (!listening) return;
+          listening = false;
+          micBtn.textContent = "🎙 Tap to Talk";
+          setVoicePill("Voice error", "bad");
+          if (typeof setStatus === "function") {
+            setStatus("Mic stream ended unexpectedly. Try the browser prompt again.", "error");
+          }
+        };
+      });
+      mediaRecorder = new MediaRecorder(stream);
+
+      mediaRecorder.onstart = function () {
+        listening = true;
+        micBtn.textContent = "■ Stop Listening";
+        setVoicePill("Listening…", "live");
+        if (typeof setStatus === "function") {
+          setStatus("Listening for your booking request…", "loading");
+        }
+      };
+
+      mediaRecorder.ondataavailable = function (event) {
+        if (event.data && event.data.size > 0) {
+          recordedChunks.push(event.data);
+        }
+      };
+
+      mediaRecorder.onerror = function (event) {
+        listening = false;
+        micBtn.textContent = "🎙 Tap to Talk";
+        cleanupMedia();
+        const code = event && event.error ? event.error : "recording_failed";
+        setVoicePill("Voice error", "bad");
+        if (typeof setStatus === "function") {
+          setStatus("Voice error: " + code + ". Text still works normally.", "error");
+        }
+      };
+
+      mediaRecorder.onstop = async function () {
+        const finalMimeType = (mediaRecorder && mediaRecorder.mimeType) || chosenMimeType || "audio/webm";
+        const blob = new Blob(recordedChunks, { type: finalMimeType });
+
+        listening = false;
+        micBtn.textContent = "🎙 Tap to Talk";
+        cleanupMedia();
+
+        if (!blob.size) {
+          setVoicePill("Voice ready", "ok");
+          if (typeof setStatus === "function") {
+            setStatus("Voice stopped. Nothing captured.", "ok");
+          }
+          return;
+        }
+
+        await transcribeBlob(blob, finalMimeType);
+      };
+
+      mediaRecorder.start(250);
+    } catch (err) {
+      listening = false;
+      micBtn.textContent = "🎙 Tap to Talk";
+      cleanupMedia();
+      setVoicePill("Mic start failed", "bad");
+      if (typeof setStatus === "function") {
+        setStatus("Voice start failed. Check mic permission and try again.", "error");
+      }
+    }
+  });
+
+
+  if (speakToggleBtn) {
+    speakToggleBtn.addEventListener("click", function () {
+      voiceRepliesMuted = !voiceRepliesMuted;
+      localStorage.setItem("spicy_cosmo_voice_muted", voiceRepliesMuted ? "1" : "0");
+      if (voiceRepliesMuted && currentVoiceAudio) {
+        try { currentVoiceAudio.pause(); } catch (_) {}
+        currentVoiceAudio = null;
+      }
+      refreshVoiceReplyButtons();
+      if (typeof setStatus === "function") {
+        setStatus(voiceRepliesMuted ? "Voice replies muted." : "Voice replies enabled.", "ok");
+      }
+    });
+  }
+
+  if (replayVoiceBtn) {
+    replayVoiceBtn.addEventListener("click", function () {
+      if (window.__lastBotReply) speakReply(window.__lastBotReply);
+    });
+  }
+
+  refreshVoiceReplyButtons();
+  setVoicePill("Voice ready", "ok");
+})();
+</script>
+
+
+<div class="citadel-footer">
+  Powered by <span>Citadel-AI</span>
+</div>
+
+</body>
+</html>

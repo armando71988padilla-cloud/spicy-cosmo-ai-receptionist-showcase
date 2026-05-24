@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cmd="${1:-check}"
+
+case "$cmd" in
+  start)   exec "$ROOT/ops/start_spicy_stack.sh" ;;
+  check)   exec "$ROOT/ops/check_spicy_stack.sh" ;;
+  restart) exec "$ROOT/ops/restart_spicy_stack.sh" ;;
+  smoke)   exec "$ROOT/ops/regression_smoke_safe_restore.sh" ;;
+  *)
+    echo "usage: ./citadel-spicy {start|check|restart|smoke}"
+    exit 1
+    ;;
+esac

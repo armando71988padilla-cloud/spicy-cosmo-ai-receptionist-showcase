@@ -1,0 +1,3844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goodfellas Barber Shop — Front Desk Scheduler</title>
+<style>
+:root{
+  --bg:#171311; --bg2:#221b17; --panel:#241c18; --panel2:#2c221c;
+  --line:#4d3a2d; --line2:#6a5240; --text:#f5eee6; --muted:#c7b29d;
+  --cream:#efe2d0; --gold:#c89b5a; --red:#b13c34; --blue:#2f5a86;
+  --green:#40684d; --shadow:0 18px 50px rgba(0,0,0,.34);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0; min-height:100%;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(200,155,90,.10), transparent 30%),
+    linear-gradient(180deg, #1b1512 0%, #120f0d 100%);
+  color:var(--text);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.07;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+h1,h2,h3{margin:0 0 12px 0}
+.wrap{max-width:1180px; margin:0 auto; padding:28px 18px 40px}
+.muted{color:var(--muted)}
+.row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+input,select,button{
+  padding:10px 12px; border-radius:12px; border:1px solid var(--line2);
+  background:rgba(20,15,13,.82); color:var(--text); font-size:15px;
+}
+button{
+  cursor:pointer; background:linear-gradient(180deg,#3a2d25,#2b221c);
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+button:hover{border-color:var(--gold)}
+button.primary{
+  background:linear-gradient(180deg,#c89b5a,#a87a3e);
+  border-color:#d6ad72; color:#1b140f; font-weight:700;
+}
+.card{
+  background:linear-gradient(180deg, rgba(36,28,24,.95), rgba(26,20,18,.98));
+  border:1px solid rgba(200,155,90,.18);
+  border-radius:20px; padding:18px; margin-top:16px; box-shadow:var(--shadow);
+}
+.slots{line-height:1.9}
+.pill{
+  display:inline-block; padding:6px 11px; margin:4px 6px 0 0; border-radius:999px;
+  background:rgba(255,255,255,.05); border:1px solid rgba(200,155,90,.22);
+  color:var(--cream); font-size:14px;
+}
+table{width:100%; border-collapse:collapse}
+th,td{
+  text-align:left; padding:11px 8px; border-bottom:1px solid rgba(200,155,90,.14);
+  vertical-align:top;
+}
+th{color:var(--gold); font-size:13px; letter-spacing:.08em; text-transform:uppercase}
+.msg{
+  margin-top:12px; padding:11px 13px; border-radius:12px;
+  border:1px solid var(--line2); background:rgba(255,255,255,.03);
+}
+.msg.ok{border-color:rgba(64,104,77,.45); color:#cce7d4}
+.msg.bad{border-color:rgba(177,60,52,.45); color:#ffd4cf}
+.grid{display:grid; grid-template-columns:1fr; gap:16px}
+@media (min-width:1100px){ .grid{grid-template-columns:1.15fr .85fr} }
+label{display:flex; flex-direction:column; gap:6px; min-width:180px}
+.timeCell{white-space:nowrap}
+.notesCell{max-width:220px; white-space:normal; word-break:break-word}
+.actionBtns{display:flex; flex-wrap:wrap; gap:6px}
+.actionBtns button{padding:6px 10px; font-size:14px; line-height:1.2}
+.phoneCell{display:flex; align-items:center; gap:8px; white-space:nowrap}
+.phoneCell button{padding:4px 8px; font-size:13px; line-height:1.1}
+
+.hero{
+  position:relative; overflow:hidden; margin-bottom:18px; padding:22px 22px 18px 30px;
+  border:1px solid rgba(200,155,90,.28); border-radius:24px; box-shadow:var(--shadow);
+  background:
+    linear-gradient(135deg, rgba(239,226,208,.06), rgba(200,155,90,.05)),
+    linear-gradient(180deg, rgba(36,28,24,.96), rgba(24,19,17,.96));
+}
+.hero::before{
+  content:""; position:absolute; inset:0 auto 0 0; width:10px;
+  background:repeating-linear-gradient(
+    180deg,
+    #dce4ec 0 16px,
+    #c13a34 16px 32px,
+    #efe8dc 32px 48px,
+    #2f567f 48px 64px
+  );
+}
+.hero-grid{display:grid; grid-template-columns:1.4fr auto; gap:14px; align-items:start}
+.kicker{
+  display:inline-flex; align-items:center; gap:10px; margin-bottom:8px;
+  font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold);
+}
+.kicker::before{content:""; width:36px; height:1px; background:linear-gradient(90deg,var(--gold),transparent)}
+.title h1{
+  margin:0; font-size:clamp(28px,4vw,42px); line-height:1.03; letter-spacing:.02em;
+  font-family:Georgia,"Times New Roman",serif; color:var(--cream);
+}
+.title p{margin:10px 0 0; max-width:760px; color:var(--muted); line-height:1.55; font-size:15px}
+.actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; align-items:flex-start}
+.toolbar{
+  display:flex; gap:10px; flex-wrap:wrap; margin:0 0 18px;
+  padding:16px; border-radius:20px; border:1px solid rgba(200,155,90,.18);
+  background:linear-gradient(180deg, rgba(36,28,24,.92), rgba(26,20,18,.96));
+  box-shadow:var(--shadow);
+}
+#topStatus{display:none; margin-top:14px}
+@media (max-width:820px){
+  .hero-grid{grid-template-columns:1fr}
+  .actions{justify-content:flex-start}
+}
+
+/* --- RC1 scheduler polish pass --- */
+.card h2{
+  font-family:Georgia,"Times New Roman",serif;
+  color:var(--cream);
+  letter-spacing:.01em;
+}
+#slots .pill{
+  background:linear-gradient(180deg, rgba(200,155,90,.16), rgba(200,155,90,.08));
+  border:1px solid rgba(200,155,90,.32);
+  color:var(--cream);
+  box-shadow:0 6px 16px rgba(0,0,0,.16);
+}
+#slots .pill:hover{
+  border-color:rgba(200,155,90,.55);
+  transform:translateY(-1px);
+}
+#schedule table{
+  border:1px solid rgba(200,155,90,.14);
+  border-radius:16px;
+  overflow:hidden;
+  background:rgba(255,255,255,.02);
+}
+#schedule tbody tr:nth-child(odd){
+  background:rgba(255,255,255,.015);
+}
+#schedule tbody tr:nth-child(even){
+  background:rgba(200,155,90,.03);
+}
+#schedule tbody tr:hover{
+  background:rgba(200,155,90,.09);
+}
+#schedule td, #schedule th{
+  padding-top:12px;
+  padding-bottom:12px;
+}
+#schedule .pill{
+  margin:0;
+}
+#scheduleCount{
+  background:linear-gradient(180deg, rgba(200,155,90,.18), rgba(200,155,90,.08));
+  border:1px solid rgba(200,155,90,.28);
+}
+#serviceHint{
+  color:var(--gold);
+  font-size:13px;
+}
+#bookForm{
+  padding-top:2px;
+}
+#bookForm input, #bookForm select{
+  min-height:44px;
+}
+#bookForm input::placeholder{
+  color:#ab9480;
+}
+.actionBtns button{
+  border-radius:10px;
+}
+.actionBtns button:hover{
+  border-color:var(--gold);
+}
+
+
+/* --- RC1 scheduler badge polish --- */
+.statusBadge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  border:1px solid transparent;
+}
+.statusBadge::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+.status-booked{
+  background:rgba(64,104,77,.16);
+  border-color:rgba(64,104,77,.38);
+  color:#d7efde;
+}
+.status-booked::before{
+  background:#7ed49a;
+  box-shadow:0 0 0 4px rgba(126,212,154,.14);
+}
+.status-canceled{
+  background:rgba(177,60,52,.14);
+  border-color:rgba(177,60,52,.38);
+  color:#ffd8d3;
+}
+.status-canceled::before{
+  background:#ff8e83;
+  box-shadow:0 0 0 4px rgba(255,142,131,.12);
+}
+.status-pending{
+  background:rgba(200,155,90,.14);
+  border-color:rgba(200,155,90,.34);
+  color:#f5dfb8;
+}
+.status-pending::before{
+  background:#e8bf73;
+  box-shadow:0 0 0 4px rgba(232,191,115,.12);
+}
+.miniBtn{
+  padding:6px 10px !important;
+  border-radius:10px !important;
+  font-size:13px !important;
+  font-weight:600;
+}
+.miniBtn-danger{
+  background:linear-gradient(180deg,#7f2f2a,#64231f) !important;
+  border-color:#a34b43 !important;
+  color:#fff1ef !important;
+}
+.miniBtn-primary{
+  background:linear-gradient(180deg,#c89b5a,#a87a3e) !important;
+  border-color:#d6ad72 !important;
+  color:#1b140f !important;
+}
+.miniBtn-neutral{
+  background:linear-gradient(180deg,#3a2d25,#2b221c) !important;
+  border-color:#6a5240 !important;
+  color:var(--cream) !important;
+}
+#schedule tbody tr{
+  transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+#schedule tbody tr:hover{
+  transform:translateY(-1px);
+  box-shadow:inset 0 0 0 1px rgba(200,155,90,.08);
+}
+
+
+/* --- RC1 stat cards --- */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:12px;
+  margin:0 0 18px;
+}
+.stat-card{
+  position:relative;
+  overflow:hidden;
+  padding:16px 16px 14px;
+  border-radius:18px;
+  border:1px solid rgba(200,155,90,.18);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)),
+    linear-gradient(180deg, rgba(36,28,24,.96), rgba(26,20,18,.98));
+  box-shadow:var(--shadow);
+}
+.stat-card::before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:5px;
+  background:linear-gradient(180deg, var(--gold), rgba(200,155,90,.18));
+}
+.stat-label{
+  color:var(--muted);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  margin-bottom:8px;
+}
+.stat-value{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:34px;
+  line-height:1;
+  color:var(--cream);
+  margin-bottom:8px;
+}
+.stat-sub{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.35;
+}
+@media (max-width:900px){
+  .stat-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .stat-grid{grid-template-columns:1fr}
+}
+
+
+/* --- RC1 empty state polish --- */
+.emptyState{
+  padding:18px;
+  border-radius:18px;
+  border:1px dashed rgba(200,155,90,.28);
+  background:
+    linear-gradient(180deg, rgba(200,155,90,.08), rgba(200,155,90,.03)),
+    rgba(255,255,255,.02);
+}
+.emptyState-title{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:22px;
+  color:var(--cream);
+  margin-bottom:8px;
+}
+.emptyState-body{
+  color:var(--muted);
+  line-height:1.55;
+  font-size:14px;
+}
+.emptyState-body strong{
+  color:var(--gold);
+}
+
+
+/* --- RC1 scheduler footer --- */
+.schedulerFooter{
+  max-width:1180px;
+  margin:18px auto 0;
+  padding:0 18px 8px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:center;
+}
+.schedulerFooter .pill{
+  padding:10px 14px;
+}
+
+
+/* --- RC1 action busy polish --- */
+body.pageBusy{
+  cursor:progress;
+}
+button.is-busy{
+  opacity:.72;
+  pointer-events:none;
+  filter:saturate(.85);
+}
+button.is-busy::after{
+  content:" •";
+}
+
+
+/* --- RC1 toast polish --- */
+.toastWrap{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  pointer-events:none;
+}
+.toast{
+  min-width:260px;
+  max-width:420px;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid rgba(200,155,90,.20);
+  background:linear-gradient(180deg, rgba(36,28,24,.96), rgba(26,20,18,.98));
+  color:var(--cream);
+  box-shadow:var(--shadow);
+  opacity:0;
+  transform:translateY(8px);
+  animation:toastIn .18s ease-out forwards, toastOut .22s ease-in forwards 3.1s;
+}
+.toast.ok{
+  border-color:rgba(64,104,77,.40);
+  color:#d7efde;
+}
+.toast.bad{
+  border-color:rgba(177,60,52,.42);
+  color:#ffd6d2;
+}
+.toastTitle{
+  font-size:12px;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:5px;
+}
+.toastBody{
+  line-height:1.45;
+  font-size:14px;
+}
+@keyframes toastIn{
+  from{opacity:0; transform:translateY(8px)}
+  to{opacity:1; transform:translateY(0)}
+}
+@keyframes toastOut{
+  to{opacity:0; transform:translateY(8px)}
+}
+
+
+/* --- RC1 scheduler live strip --- */
+.healthStrip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:0 0 18px;
+}
+.healthPill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(200,155,90,.22);
+  background:rgba(255,255,255,.04);
+  color:var(--cream);
+  font-size:13px;
+}
+.healthPill::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+.healthPill.up::before{
+  background:var(--green);
+  box-shadow:0 0 0 4px rgba(64,104,77,.18);
+}
+.healthPill.down::before{
+  background:var(--red);
+  box-shadow:0 0 0 4px rgba(177,60,52,.18);
+}
+
+
+/* --- RC1 shop mark --- */
+.shopMark{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+}
+.shopSeal{
+  position:relative;
+  width:54px;
+  height:54px;
+  border-radius:999px;
+  border:1px solid rgba(200,155,90,.34);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), transparent 45%),
+    linear-gradient(180deg, rgba(36,28,24,.98), rgba(22,17,15,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.24);
+  overflow:hidden;
+}
+.shopSeal::before{
+  content:"";
+  position:absolute;
+  inset:8px;
+  border-radius:999px;
+  border:1px solid rgba(200,155,90,.22);
+}
+.shopSeal::after{
+  content:"";
+  position:absolute;
+  top:10px;
+  bottom:10px;
+  left:22px;
+  width:10px;
+  border-radius:999px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #dce4ec 0 7px,
+      #c13a34 7px 14px,
+      #efe8dc 14px 21px,
+      #2f567f 21px 28px
+    );
+  box-shadow:0 0 0 1px rgba(255,255,255,.06);
+}
+.shopWordmark{
+  display:flex;
+  flex-direction:column;
+  line-height:1.05;
+}
+.shopWordmark strong{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:20px;
+  color:var(--cream);
+  letter-spacing:.03em;
+}
+.shopWordmark span{
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  margin-top:4px;
+}
+
+
+/* --- RC1 luxury form polish --- */
+input, select, textarea{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.04),
+    0 10px 24px rgba(0,0,0,.14);
+  transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+input:hover, select:hover, textarea:hover{
+  border-color:rgba(200,155,90,.42);
+}
+input:focus, select:focus, textarea:focus{
+  transform:translateY(-1px);
+}
+select{
+  appearance:none;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  padding-right:40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--gold) 50%),
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size:6px 6px, 6px 6px;
+  background-repeat:no-repeat;
+}
+button:active{
+  transform:translateY(1px);
+}
+
+
+/* --- RC1 manual request inbox --- */
+.requestTools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:end;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.requestTools .left{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:end;
+}
+.requestList{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.requestCard{
+  border:1px solid rgba(200,155,90,.18);
+  border-radius:18px;
+  padding:14px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)),
+    linear-gradient(180deg, rgba(36,28,24,.95), rgba(26,20,18,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.16);
+}
+.requestHead{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+.requestTitle{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:20px;
+  color:var(--cream);
+}
+.requestMeta{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:8px 14px;
+  margin-bottom:12px;
+}
+.requestMeta div{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.45;
+}
+.requestMeta strong{
+  color:var(--gold);
+}
+.requestStaff{
+  margin-top:10px;
+}
+.requestStaff textarea{
+  width:100%;
+  min-height:82px;
+  resize:vertical;
+}
+.requestBtns{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+.requestCountPill{
+  padding:10px 14px;
+}
+@media (max-width:760px){
+  .requestMeta{grid-template-columns:1fr}
+}
+
+
+/* --- RC1 recent activity panel --- */
+.activityTools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:end;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.activityList{display:grid; gap:10px; max-height:240px; overflow-y:auto; padding-right:4px;}
+.activityCard{
+  border:1px solid rgba(200,155,90,.18);
+  border-radius:18px;
+  padding:14px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)),
+    linear-gradient(180deg, rgba(36,28,24,.95), rgba(26,20,18,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.16);
+}
+.activityHead{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+}
+.activityTitle{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:19px;
+  color:var(--cream);
+}
+.activityBody{
+  color:var(--muted);
+  line-height:1.55;
+  font-size:14px;
+}
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="title">
+          <div class="kicker">Goodfellas Barber Shop</div>
+          <div class="shopMark">
+            <div class="shopSeal" aria-hidden="true"></div>
+            <div class="shopWordmark">
+              <strong>Goodfellas</strong>
+              <span>Classic Barber Co.</span>
+            </div>
+          </div>
+
+          <h1>Front desk scheduling with old-school barbershop class.</h1>
+          <p>Check openings, book appointments, manage the day schedule, and keep the shop running smoothly without the usual clipboard circus.</p>
+        </div>
+        <div class="actions">
+          <span class="pill">Front Desk Scheduler</span>
+          <span class="pill">Spicy Cosmo RC1</span>
+          <div style="width:100%;display:flex;justify-content:flex-end;">
+            <div id="upsellTopCard" style="display:inline-flex;flex-direction:column;align-items:flex-start;margin-top:10px;padding:10px 14px;border-radius:16px;border:1px solid rgba(200,155,90,.28);background:linear-gradient(180deg, rgba(36,28,24,.95), rgba(26,20,18,.98));box-shadow:0 8px 20px rgba(0,0,0,.18);min-width:160px;">
+              <div style="font-size:12px;letter-spacing:0.08em;opacity:0.85;">UPSELLS</div>
+              <div id="upsellTopCardValue" style="font-size:24px;font-weight:800;line-height:1.15;margin-top:4px;">0</div>
+              <div style="font-size:12px;opacity:0.8;margin-top:6px;">Upsell-tagged appointments in this view</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="topStatus" class="msg muted"></div>
+
+    <div class="toolbar">
+      <input id="date" type="date">
+      <select id="service">
+        <option value="classic_cut">Classic Haircut</option>
+        <option value="skin_fade">Skin Fade</option>
+        <option value="beard_trim">Beard Trim</option>
+        <option value="cut_and_beard">Haircut and Beard Trim</option>
+      </select>
+      <button id="todayBtn" type="button">Today</button>
+      <button id="tomorrowBtn" type="button">Tomorrow</button>
+      <button id="plus7Btn" type="button">+7 Days</button>
+      <button id="loadBtn" class="primary" type="button">Refresh View</button>
+    </div>
+
+    
+    <div class="healthStrip">
+      <span id="healthScheduler" class="healthPill down">Scheduler Down</span>
+      <span id="healthChat" class="healthPill down">Guest Chat Down</span>
+      <span id="healthOllama" class="healthPill down">AI Assist Down</span>
+    </div>
+
+    <div class="stat-grid rc1-stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active Date</div>
+        <div id="statDate" class="stat-value">—</div>
+        <div class="stat-sub">Date currently loaded in the desk view</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open Slots</div>
+        <div id="statOpen" class="stat-value">0</div>
+        <div class="stat-sub">Openings currently visible in this view</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Booked</div>
+        <div id="statBooked" class="stat-value">0</div>
+        <div class="stat-sub">Booked appointments shown in the ledger</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Canceled</div>
+        <div id="statCanceled" class="stat-value">0</div>
+        <div class="stat-sub">Canceled entries shown in the ledger</div>
+      </div>
+    </div>
+
+    <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Available Openings</h2>
+        <div id="slots" class="slots muted">Loading openings…</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between; align-items:end; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:10px;"><h2 style="margin:0">Day Ledger</h2><span id="scheduleCount" class="pill">0 entries</span></div>
+          <div class="row" style="margin-bottom:0;">
+            <label style="min-width:220px;">
+              <span class="muted" style="font-size:14px;">Search</span>
+              <input id="scheduleSearch" type="text" placeholder="Search client, phone, notes, or service">
+            </label>
+            <div style="display:flex; align-items:end;">
+              <button id="clearSearchBtn" type="button">Clear Filters</button>
+            </div>
+            <label style="min-width:180px;">
+              <span class="muted" style="font-size:14px;">Barber Filter</span>
+              <select id="scheduleBarber">
+                <option value="">All Barbers</option>
+                <option value="lucy">Lucy</option>
+                <option value="ryan">Ryan</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="schedule" class="muted">Loading day ledger…</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Book Guest</h2>
+        <div class="muted" style="margin-bottom:8px">
+          Uses the selected day and service above.
+        </div>
+        <div id="serviceHint" class="muted" style="margin-bottom:12px"></div>
+
+        <form id="bookForm">
+        <div id="bookMsg" class="msg muted" style="display:none"></div>
+        <div class="card" id="blockTimeCard" style="margin-top:14px;">
+          <h2 style="margin:0 0 8px 0;">Block Time</h2>
+          <div class="row" style="gap:8px; flex-wrap:wrap;">
+            <button id="block15Btn" type="button">Block 15 min</button>
+            <button id="block30Btn" type="button">Block 30 min</button>
+            <button id="block60Btn" type="button">Block 60 min</button>
+            <button id="blockLunchBtn" type="button">Lunch</button>
+            <button id="blockBreakBtn" type="button">Break</button>
+            <button id="blockLateBtn" type="button">Running Late</button>
+            <button id="blockOutTodayBtn" type="button">Out Today</button>
+          </div>
+          <div class="muted" style="margin-bottom:10px">
+            Uses the selected day and barber. Quick actions first, custom ranges next.
+          </div>
+
+          <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <label style="min-width:160px; flex:1;">
+              <span>Custom Start</span>
+              <input id="customBlockStart" type="time">
+            </label>
+            <label style="min-width:160px; flex:1;">
+              <span>Custom End</span>
+              <input id="customBlockEnd" type="time">
+            </label>
+          </div>
+
+          <div class="row" style="gap:8px; flex-wrap:wrap;">
+            <label style="min-width:180px; flex:1;">
+              <span>Label</span>
+              <input id="customBlockLabel" type="text" placeholder="Custom block label">
+            </label>
+            <label style="min-width:220px; flex:2;">
+              <span>Notes</span>
+              <input id="customBlockNotes" type="text" placeholder="Optional note">
+            </label>
+          </div>
+
+          <div class="row" style="gap:8px; flex-wrap:wrap;">
+            <button id="customBlockSubmitBtn" type="button">Add Custom Block</button>
+          </div>
+
+          <div class="muted" style="margin-top:10px; font-size:14px;">
+            Applies to the barber selected in Book Guest.
+          </div>
+        </div>
+          <div class="row">
+            <label>
+              <span>Barber</span>
+              <select id="bookBarber" required>
+                <option value="lucy">Lucy</option>
+                <option value="ryan">Ryan</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Start Time</span>
+              <select id="bookTime" required>
+                <option value="">Select a slot…</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label style="flex:1; min-width:220px;">
+              <span>Guest Name</span>
+              <input id="clientName" type="text" placeholder="Client name" required>
+            </label>
+
+            <label style="flex:1; min-width:220px;">
+              <span>Phone</span>
+              <input id="clientPhone" type="text" placeholder="Phone number" required>
+            </label>
+          </div>
+
+          <div class="row">
+            <label style="flex:1; min-width:460px;">
+              <span>Notes (optional)</span>
+              <input id="clientNotes" type="text" placeholder="Prefers Ryan, running late, beard cleanup too, etc.">
+            </label>
+          </div>
+
+          <div class="row">
+            <button class="primary" type="submit">Book Guest</button>
+            <button id="refreshBookingBtn" type="button">Refresh Slots</button>
+            <button id="clearFormBtn" type="button">Clear Form</button>
+          </div>
+        </form>
+
+        <div id="bookMsg" class="msg muted" style="display:none"></div>
+      </div>
+
+      <div class="card">
+        <div class="requestTools">
+          <div class="left">
+            <div>
+              <h2 style="margin:0">Shop Follow-Ups</h2>
+              <div class="muted" style="margin-top:6px">Guest requests and items that need shop follow-up</div>
+            </div>
+            <span id="requestCountPill" class="pill requestCountPill">0 open follow-ups</span>
+          </div>
+
+          <div class="left">
+            <label style="min-width:190px;">
+              <span class="muted" style="font-size:14px;">View</span>
+              <select id="requestFilter">
+                <option value="open">Open Follow-Ups</option>
+                <option value="all">All Follow-Ups</option>
+                <option value="handled">Done Only</option>
+                <option value="needs_shop_confirmation">Needs Follow-Up</option>
+              </select>
+            </label>
+            <button id="refreshRequestsBtn" type="button">Refresh Follow-Ups</button>
+          </div>
+        </div>
+
+        <div class="card" id="voicePaperIntakeCard" style="margin:12px 0 14px 0;">
+          <div style="font-weight:600; margin-bottom:6px;">Voice / Paper Intake</div>
+          <div class="muted" style="margin-bottom:10px">Paste a voice transcript or paper-sheet intake here. This sends the text into the chat intake path and refreshes follow-ups after review.</div>
+
+          <div class="row" style="gap:8px; align-items:end; flex-wrap:wrap;">
+            <label style="flex:1; min-width:240px;">
+              <span>Session ID</span>
+              <input id="intakeSessionId" type="text" placeholder="voice_paper_intake_001">
+            </label>
+            <span id="intakeVoicePill" class="voicePill ok" style="margin-bottom:2px;">Ready</span>
+          </div>
+
+          <div class="row">
+            <label style="flex:1; min-width:320px;">
+              <span>Transcript / Intake Text</span>
+              <textarea id="intakeTranscript" placeholder="Paste transcript or paper-sheet notes here..." style="min-height:88px;"></textarea>
+            </label>
+          </div>
+
+          <div class="row" style="gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="intakeMicBtn" type="button">🎙 Tap to Talk</button>
+          </div>
+
+          <div id="voiceConfirmRow" class="row" style="gap:8px; align-items:center; flex-wrap:wrap; display:none;">
+            <button id="confirmVoiceActionBtn" type="button">Yes, Do It</button>
+            <button id="cancelVoiceActionBtn" type="button">No, Cancel</button>
+          </div>
+
+          <details id="voiceAdvancedControls" style="margin-top:8px;">
+            <summary class="muted" style="cursor:pointer;">Manual controls</summary>
+            <div class="row" style="gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+              <button id="sendIntakeBtn" type="button" onclick="window.sendVoicePaperIntake()">Send Intake</button>
+              <button id="prefillBookingBtn" type="button" onclick="window.prefillBookingFromTranscript()">Use for Booking</button>
+              <button id="prefillBlockBtn" type="button" onclick="window.prefillBlockFromTranscript()">Use for Block</button>
+            </div>
+          </details>
+
+          <div id="intakeReplyMsg" class="msg muted" style="display:none"></div>
+        </div>
+
+        <div class="card" id="requestCreateCard" style="margin:12px 0 14px 0;">
+          <div class="muted" style="margin-bottom:10px">Create a review-only follow-up request. This does not book anything.</div>
+
+          <div class="row">
+            <label style="flex:1; min-width:220px;">
+              <span>Guest Name</span>
+              <input id="newReqClientName" type="text" placeholder="Guest name">
+            </label>
+            <label style="flex:1; min-width:220px;">
+              <span>Phone</span>
+              <input id="newReqPhone" type="text" placeholder="Phone number">
+            </label>
+          </div>
+
+          <div class="row">
+            <label style="flex:1; min-width:220px;">
+              <span>Requested Service</span>
+              <input id="newReqUnlistedService" type="text" placeholder="What the guest asked for">
+            </label>
+            <label style="flex:1; min-width:220px;">
+              <span>Bookable Service</span>
+              <select id="newReqListedService">
+                <option value="classic_cut">classic_cut</option>
+                <option value="kids_cut">kids_cut</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label style="flex:1; min-width:180px;">
+              <span>Date</span>
+              <input id="newReqDate" type="date">
+            </label>
+            <label style="flex:1; min-width:140px;">
+              <span>Time</span>
+              <input id="newReqTime" type="time">
+            </label>
+            <label style="flex:1; min-width:160px;">
+              <span>Barber</span>
+              <select id="newReqBarber">
+                <option value="lucy">lucy</option>
+                <option value="ryan">ryan</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label style="flex:1; min-width:320px;">
+              <span>Notes</span>
+              <input id="newReqNotes" type="text" placeholder="Review-only request notes">
+            </label>
+          </div>
+
+          <div class="row">
+            <button id="createRequestBtn" type="button">Create Review Request</button>
+          </div>
+        </div>
+
+        <div id="requestList" class="requestList muted">Loading follow-ups…</div>
+      </div>
+
+      <div class="card">
+        <div class="activityTools">
+          <div>
+            <h2 style="margin:0">Recent Activity</h2>
+            <div class="muted" style="margin-top:6px">Latest booking and front-desk actions • scroll for more</div>
+          </div>
+          <button id="refreshActivityBtn" type="button">Refresh Activity</button>
+        </div>
+
+        <div id="activityList" class="activityList muted">Loading recent activity…</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const APP_PROTO = location.protocol === "https:" ? "https:" : "http:";
+const API_HOST = (location.hostname && location.hostname !== "localhost") ? location.hostname : "127.0.0.1";
+const IS_CF_ADMIN = location.hostname === "admin.example.com";
+const API = IS_CF_ADMIN ? "https://adminapi.example.com" : `${APP_PROTO}//${API_HOST}:8890`;
+const HEALTH_ENDPOINTS = IS_CF_ADMIN ? [
+  ["healthScheduler", "https://adminapi.example.com/health", "Scheduler Ready", "Scheduler Down"],
+  ["healthChat", "https://adminapi.example.com/health", "Admin Access OK", "Admin Access Offline"],
+  ["healthOllama", "https://adminapi.example.com/health", "Private Admin Ready", "Private Admin Offline"],
+] : [
+  ["healthScheduler", `${APP_PROTO}//${API_HOST}:8890/health`, "Scheduler Ready", "Scheduler Down"],
+  ["healthChat", `${APP_PROTO}//${API_HOST}:8892/health`, "Guest Chat Ready", "Guest Chat Down"],
+  ["healthOllama", `${APP_PROTO}//${API_HOST}:8893/health`, "AI Assist Ready", "AI Assist Down"],
+];
+let lastSlotsData = null;
+
+function relocateVoicePaperIntakeCard() {
+  const intakeCard = document.getElementById("voicePaperIntakeCard");
+  const activityCard = document.getElementById("refreshActivityBtn")?.closest(".card");
+  if (!intakeCard || !activityCard || !activityCard.parentElement) return;
+
+  if (intakeCard.parentElement !== activityCard.parentElement || intakeCard.previousElementSibling !== activityCard) {
+    activityCard.insertAdjacentElement("afterend", intakeCard);
+  }
+
+  intakeCard.dataset.relocated = "1";
+  intakeCard.style.margin = "12px 0 0 0";
+  intakeCard.style.gridColumn = "";
+  intakeCard.style.width = "100%";
+  intakeCard.style.boxShadow = "none";
+  intakeCard.style.padding = "14px";
+  intakeCard.style.background = "linear-gradient(180deg, rgba(36,28,24,.88), rgba(26,20,18,.92))";
+
+  const transcript = document.getElementById("intakeTranscript");
+  if (transcript) transcript.style.minHeight = "72px";
+}
+
+function compactReviewRequestCard() {
+  const card = document.getElementById("requestCreateCard");
+  if (!card || card.dataset.compacted === "1") return;
+
+  const details = document.createElement("details");
+  details.style.marginTop = "0";
+  details.style.display = "block";
+
+  const summary = document.createElement("summary");
+  summary.textContent = "Create Review Request";
+  summary.style.cursor = "pointer";
+  summary.style.fontWeight = "600";
+  summary.style.margin = "0";
+  summary.style.padding = "2px 0 4px 0";
+
+  const body = document.createElement("div");
+  body.style.marginTop = "10px";
+
+  while (card.firstChild) {
+    body.appendChild(card.firstChild);
+  }
+
+  details.appendChild(summary);
+  details.appendChild(body);
+  card.appendChild(details);
+  card.dataset.compacted = "1";
+}
+
+relocateVoicePaperIntakeCard();
+compactReviewRequestCard();
+
+async function apiFetch(url, opts = {}) {
+  const extra = IS_CF_ADMIN ? { credentials: "include" } : {};
+  return window.fetch(url, Object.assign({}, opts, extra));
+}
+
+function setHealthPill(id, ok, onText, offText) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = "healthPill " + (ok ? "up" : "down");
+  el.textContent = ok ? onText : offText;
+}
+
+async function pingHealthStrip() {
+  for (const [id, url, onText, offText] of HEALTH_ENDPOINTS) {
+    try {
+      const res = await apiFetch(url, { cache: "no-store" });
+      setHealthPill(id, res.ok, onText, offText);
+    } catch {
+      setHealthPill(id, false, onText, offText);
+    }
+  }
+}
+
+function todayLocal() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function esc(s) {
+  return String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function serviceMeta(serviceId) {
+  const map = {
+    classic_cut: { label: "Classic Haircut", duration: 30, price: 30 },
+    skin_fade: { label: "Skin Fade", duration: 45, price: 40 },
+    beard_trim: { label: "Beard Trim", duration: 20, price: 20 },
+    cut_and_beard: { label: "Haircut and Beard Trim", duration: 60, price: 50 }
+  };
+  return map[serviceId] || null;
+}
+
+function serviceLabel(serviceId) {
+  const meta = serviceMeta(serviceId);
+  return meta ? meta.label : serviceId;
+}
+
+function showBookMsg(text, kind="") {
+  const cls = "msg " + (kind || "muted");
+
+  const top = document.getElementById("topStatus");
+  top.style.display = "block";
+  top.className = cls;
+  top.textContent = text;
+
+  const book = document.getElementById("bookMsg");
+  book.style.display = "block";
+  book.className = cls;
+  book.textContent = text;
+}
+
+function clearBookMsg() {
+  const top = document.getElementById("topStatus");
+  top.style.display = "none";
+  top.textContent = "";
+  top.className = "msg muted";
+
+  const book = document.getElementById("bookMsg");
+  book.style.display = "none";
+  book.textContent = "";
+  book.className = "msg muted";
+}
+
+function renderSlots(data) {
+  const el = document.getElementById("slots");
+
+  if (!data || !data.ok) {
+    el.innerHTML = `<div class="emptyState"><div class="emptyState-title">Could not load openings</div><div class="emptyState-body">${esc(data && data.error ? data.error : "Could not load openings for this view.")}</div></div>`;
+    return;
+  }
+
+  if (data.shop_closed) {
+    el.innerHTML = `<div class="emptyState"><div class="emptyState-title">Shop closed</div><div class="emptyState-body">Shop closed for this day.</div></div>`;
+    return;
+  }
+
+  const barbers = Array.isArray(data.barbers) ? data.barbers : [];
+
+  if (!barbers.length) {
+    el.innerHTML = `<div class="emptyState"><div class="emptyState-title">No openings</div><div class="emptyState-body">No openings for the selected date and service.</div></div>`;
+    return;
+  }
+
+  el.innerHTML = barbers.map(b => {
+    const pills = Array.isArray(b.slots) && b.slots.length
+      ? b.slots.map(s => `<button type="button" class="pill" onclick="chooseSlot('${b.id}','${s}')">${esc(s)}</button>`).join("")
+      : '<span class="muted">No openings</span>';
+
+    return `<div><strong>${esc(b.display_name)}</strong><br>${pills}</div>`;
+  }).join("<br>");
+}
+
+function renderSchedule(data) {
+  const el = document.getElementById("schedule");
+  const countEl = document.getElementById("scheduleCount");
+
+  if (!data || !data.ok) {
+    el.innerHTML = `<div class="emptyState"><div class="emptyState-title">Could not load ledger</div><div class="emptyState-body">${esc(data && data.error ? data.error : "Could not load the chair ledger for this view.")}</div></div>`;
+    return;
+  }
+
+  const search = (document.getElementById("scheduleSearch")?.value || "").trim().toLowerCase();
+  const appointments = Array.isArray(data.appointments) ? data.appointments : [];
+
+  let rows = appointments;
+  if (search) {
+    rows = appointments.filter(a => {
+      const hay = [
+        a.barber_name || "",
+        a.client_name || "",
+        a.phone || "",
+        a.notes || "",
+        serviceLabel(a.service_id || ""),
+        a.start_time || "",
+        a.end_time || ""
+      ].join(" ").toLowerCase();
+      return hay.includes(search);
+    });
+  }
+
+  if (!rows.length) {
+    let msg = "No appointments or blocked time were returned for this date.";
+    if (search) {
+      msg = "No ledger entries match the current search or barber filter.";
+    } else if (data.shop_closed) {
+      msg = "Shop closed for this day.";
+    }
+    window.__apptNotes = {};
+    if (countEl) countEl.textContent = "0 entries";
+    el.innerHTML = `<div class="emptyState"><div class="emptyState-title">No ledger entries to show</div><div class="emptyState-body">${msg}</div></div>`;
+    return;
+  }
+
+  const appointmentCount = rows.filter(a => a.entry_type !== "manual_block").length;
+  const blockCount = rows.filter(a => a.entry_type === "manual_block").length;
+
+  window.__apptNotes = Object.fromEntries(
+    rows.filter(a => a.entry_type !== "manual_block").map(a => [a.id, a.notes || ""])
+  );
+
+  if (countEl) {
+    const countParts = [];
+    if (appointmentCount) countParts.push(`${appointmentCount} appointment${appointmentCount === 1 ? "" : "s"}`);
+    if (blockCount) countParts.push(`${blockCount} block${blockCount === 1 ? "" : "s"}`);
+    countEl.textContent = countParts.length ? countParts.join(" • ") : "0 entries";
+  }
+  el.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Barber</th>
+          <th>Time</th>
+          <th>Client</th>
+          <th>Service</th>
+          <th>Phone</th>
+          <th>Notes</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(a => {
+          const isBlock = a.entry_type === "manual_block";
+          const clientText = isBlock ? `[BLOCK] ${a.block_label || a.client_name || "Blocked time"}` : (a.client_name || "");
+          const isUpsell = !isBlock && String(a.notes || "").toLowerCase().includes("upsell add-on tied to appointment");
+          const serviceText = isBlock ? "Blocked time" : serviceLabel(a.service_id);
+          const serviceHtml = isUpsell
+            ? `${esc(serviceText)} <span style="display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;font-size:11px;font-weight:700;background:#2a4730;color:#c8ffd5;vertical-align:middle;">UPSELL</span>`
+            : esc(serviceText);
+          const phoneHtml = isBlock
+            ? '<span class="muted">—</span>'
+            : `<span>${esc(a.phone)}</span><button type="button" onclick='copyPhone(${JSON.stringify(String(a.phone || ""))})'>Copy Phone</button>`;
+          const actionHtml = isBlock
+            ? `<div class="actionBtns">
+                <button type="button" onclick="removeBlockById('${a.barber_id}','${a.id}')">Remove Block</button>
+              </div>`
+            : `<div class="actionBtns">
+                <button type="button" onclick="editNotesById('${a.id}')">Edit Notes</button>
+                <button type="button" onclick="cancelAppointment('${a.id}')">Cancel Booking</button>
+                <button type="button" onclick="rescheduleAppointment('${a.id}','${a.barber_id}','${a.start_time}')">Move Booking</button>
+              </div>`;
+          return `
+          <tr${isBlock ? ' data-entry-type="manual_block"' : ""}>
+            <td>${esc(a.barber_name)}</td>
+            <td class="timeCell">${esc(a.start_time)}–${esc(a.end_time)}</td>
+            <td>${esc(clientText)}</td>
+            <td>${serviceHtml}</td>
+            <td class="phoneCell">${phoneHtml}</td>
+            <td class="notesCell">${a.notes ? esc(a.notes) : '<span class="muted">—</span>'}</td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+
+function updateUpsellCounter(sched) {
+  const appts = Array.isArray(sched && sched.appointments) ? sched.appointments : [];
+  const upsellCount = appts.filter(a =>
+    String((a && a.notes) || "").toLowerCase().includes("upsell add-on tied to appointment")
+  ).length;
+
+  const valueEl = document.getElementById("upsellTopCardValue");
+  if (valueEl) valueEl.textContent = String(upsellCount);
+
+  const oldBox = document.getElementById("upsellCounterBox");
+  if (oldBox) oldBox.remove();
+}
+
+function updateServiceHint() {
+  const serviceId = document.getElementById("service").value;
+  const el = document.getElementById("serviceHint");
+  const meta = serviceMeta(serviceId);
+
+  if (!el) return;
+
+  if (!meta) {
+    el.textContent = serviceId;
+    return;
+  }
+
+  el.textContent = `${meta.label} — ${meta.duration} min — $${meta.price}`;
+}
+
+function chooseSlot(barberId, slot) {
+  document.getElementById("bookBarber").value = barberId;
+  updateTimeOptions();
+  document.getElementById("bookTime").value = slot;
+  const barberLabel = barberId.charAt(0).toUpperCase() + barberId.slice(1);
+  showBookMsg(`Selected ${barberLabel} at ${slot}. Fill in client details and click Book Guest.`, "ok");
+}
+
+function updateTimeOptions() {
+  const barberId = document.getElementById("bookBarber").value;
+  const timeEl = document.getElementById("bookTime");
+
+  timeEl.innerHTML = '<option value="">Select a slot…</option>';
+
+  if (!lastSlotsData || !lastSlotsData.ok || !Array.isArray(lastSlotsData.barbers)) {
+    return;
+  }
+
+  const barber = lastSlotsData.barbers.find(b => b.id === barberId);
+  if (!barber || !Array.isArray(barber.slots)) {
+    return;
+  }
+
+  barber.slots.forEach(slot => {
+    const opt = document.createElement("option");
+    opt.value = slot;
+    opt.textContent = slot;
+    timeEl.appendChild(opt);
+  });
+}
+
+function setTodayAndReload() {
+  document.getElementById("date").value = todayLocal();
+  window.loadData();
+}
+
+function shiftDateDays(days) {
+  const current = document.getElementById("date").value || todayLocal();
+  const d = new Date(current + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  document.getElementById("date").value = `${y}-${m}-${day}`;
+  window.loadData();
+}
+
+function setTomorrowAndReload() {
+  shiftDateDays(1);
+}
+
+function setPlus7AndReload() {
+  shiftDateDays(7);
+}
+
+function clearBookingForm() {
+  document.getElementById("bookBarber").value = "lucy";
+  document.getElementById("clientName").value = "";
+  document.getElementById("clientPhone").value = "";
+  const notesEl = document.getElementById("clientNotes");
+  if (notesEl) notesEl.value = "";
+  updateTimeOptions();
+  document.getElementById("bookTime").value = "";
+  showBookMsg("Booking form cleared.", "ok");
+}
+function addMinutesHHMM(start, minutes) {
+  const parts = String(start || "").split(":");
+  if (parts.length !== 2) return "";
+  const hh = Number(parts[0]);
+  const mm = Number(parts[1]);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) return "";
+  const d = new Date(2000, 0, 1, hh, mm, 0, 0);
+  d.setMinutes(d.getMinutes() + minutes);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+async function postBlockTime(payload) {
+  clearBookMsg();
+
+  const date = document.getElementById("date").value;
+  const barber_id = document.getElementById("bookBarber").value;
+
+  if (!date || !barber_id) {
+    showBookMsg("Pick a date and barber first.", "bad");
+    return;
+  }
+
+  showBookMsg("Blocking time…");
+
+  try {
+    const res = await apiFetch(`${API}/block_time`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(Object.assign({
+        date,
+        barber_id,
+        status: "blocked"
+      }, payload))
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      showBookMsg(data.error || "Block time failed.", "bad");
+      return;
+    }
+
+    showBookMsg(data.message || "Blocked time added.", "ok");
+    await window.loadData();
+  } catch (e) {
+    showBookMsg("Block time error: " + e, "bad");
+  }
+}
+
+async function quickBlock30() {
+  const start = document.getElementById("bookTime").value;
+  if (!start) {
+    showBookMsg("Pick a start time first for the 30 minute block.", "bad");
+    return;
+  }
+
+  const end = addMinutesHHMM(start, 30);
+  if (!end) {
+    showBookMsg("Could not calculate the end time.", "bad");
+    return;
+  }
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label: "30 Minute Block",
+    notes: "Quick 30 minute block"
+  });
+}
+
+async function quickLunchBlock() {
+  const start = document.getElementById("bookTime").value;
+  if (!start) {
+    showBookMsg("Pick a start time first for the 1 hour lunch block.", "bad");
+    return;
+  }
+
+  const end = addMinutesHHMM(start, 60);
+  if (!end) {
+    showBookMsg("Could not calculate the lunch end time.", "bad");
+    return;
+  }
+
+  if (!confirm(`Block lunch from ${start} to ${end} for the selected barber?`)) return;
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label: "Lunch",
+    notes: "Quick lunch block"
+  });
+}
+
+async function quickBlock15() {
+  const start = document.getElementById("bookTime").value;
+  if (!start) {
+    showBookMsg("Pick a start time first for the 15 minute block.", "bad");
+    return;
+  }
+
+  const end = addMinutesHHMM(start, 15);
+  if (!end) {
+    showBookMsg("Could not calculate the end time.", "bad");
+    return;
+  }
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label: "15 Minute Block",
+    notes: "Quick 15 minute block"
+  });
+}
+
+async function quickBlock60() {
+  const start = document.getElementById("bookTime").value;
+  if (!start) {
+    showBookMsg("Pick a start time first for the 60 minute block.", "bad");
+    return;
+  }
+
+  const end = addMinutesHHMM(start, 60);
+  if (!end) {
+    showBookMsg("Could not calculate the end time.", "bad");
+    return;
+  }
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label: "60 Minute Block",
+    notes: "Quick 60 minute block"
+  });
+}
+
+async function quickBreakBlock() {
+  const start = document.getElementById("bookTime").value;
+  if (!start) {
+    showBookMsg("Pick a start time first for the break block.", "bad");
+    return;
+  }
+
+  const end = addMinutesHHMM(start, 15);
+  if (!end) {
+    showBookMsg("Could not calculate the break end time.", "bad");
+    return;
+  }
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label: "Break",
+    notes: "Quick break block"
+  });
+}
+
+async function quickRunningLateBlock() {
+  const start = document.getElementById("bookTime").value;
+  if (!start) {
+    showBookMsg("Pick a start time first for the running late block.", "bad");
+    return;
+  }
+
+  const end = addMinutesHHMM(start, 30);
+  if (!end) {
+    showBookMsg("Could not calculate the running late end time.", "bad");
+    return;
+  }
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label: "Running Late",
+    notes: "Quick running late block"
+  });
+}
+
+async function quickOutTodayBlock() {
+  const barberId = document.getElementById("bookBarber").value;
+  const start = document.getElementById("bookTime").value;
+  const hours = (lastSlotsData && lastSlotsData.shop_hours) ? String(lastSlotsData.shop_hours) : "";
+
+  if (!barberId) {
+    showBookMsg("Pick a barber first.", "bad");
+    return;
+  }
+
+  if (!hours || !hours.includes("-")) {
+    showBookMsg("Could not determine shop hours for Out Today.", "bad");
+    return;
+  }
+
+  const end = hours.split("-")[1];
+  const outStart = start || hours.split("-")[0];
+
+  if (!outStart || !end || outStart >= end) {
+    showBookMsg("Could not calculate the Out Today range.", "bad");
+    return;
+  }
+
+  if (!confirm(`Block Out Today from ${outStart} to ${end} for the selected barber?`)) return;
+
+  await postBlockTime({
+    start_time: outStart,
+    end_time: end,
+    label: "Out Today",
+    notes: "Quick out today block"
+  });
+}
+
+async function submitCustomBlock() {
+  const start = document.getElementById("customBlockStart").value;
+  const end = document.getElementById("customBlockEnd").value;
+  const labelInput = document.getElementById("customBlockLabel").value;
+  const notesInput = document.getElementById("customBlockNotes").value;
+
+  const label = String(labelInput || "").trim() || "Custom Block";
+  const notes = String(notesInput || "").trim();
+
+  if (!start || !end) {
+    showBookMsg("Pick both custom start and end times first.", "bad");
+    return;
+  }
+
+  if (start >= end) {
+    showBookMsg("Custom end time must be after the start time.", "bad");
+    return;
+  }
+
+  if (!confirm(`Block ${label} from ${start} to ${end} for the selected barber?`)) return;
+
+  await postBlockTime({
+    start_time: start,
+    end_time: end,
+    label,
+    notes: notes || `Custom block: ${label}`
+  });
+}
+
+window.__viewerContext = window.__viewerContext || null;
+window.__staffList = window.__staffList || [];
+
+function appendViewerParams(url) {
+  const src = new URLSearchParams(window.location.search || "");
+  const keep = new URLSearchParams();
+  ["viewer_email", "viewer_role", "viewer_barber_id"].forEach((key) => {
+    const value = src.get(key);
+    if (value) keep.set(key, value);
+  });
+  const suffix = keep.toString();
+  if (!suffix) return url;
+  return url + (url.includes("?") ? "&" : "?") + suffix;
+}
+
+function renderScheduleBarberOptions(staff) {
+  const select = document.getElementById("scheduleBarber");
+  if (!select) return;
+
+  const current = select.value || "";
+  const items = Array.isArray(staff) ? staff.filter((s) => s && s.active !== false) : [];
+
+  select.innerHTML = "";
+
+  const allOpt = document.createElement("option");
+  allOpt.value = "";
+  allOpt.textContent = "All barbers";
+  select.appendChild(allOpt);
+
+  items.forEach((item) => {
+    const opt = document.createElement("option");
+    opt.value = item.barber_id || item.id || "";
+    opt.textContent = item.display_name || item.barber_id || item.id || "Barber";
+    select.appendChild(opt);
+  });
+
+  const hasCurrent = items.some((item) => (item.barber_id || item.id || "") === current);
+  select.value = hasCurrent ? current : "";
+}
+
+function applyViewerScheduleScope(viewer) {
+  const select = document.getElementById("scheduleBarber");
+  if (!select) return;
+
+  if (viewer && viewer.role === "barber" && viewer.barber_id) {
+    select.value = viewer.barber_id;
+    select.disabled = true;
+    select.dataset.scopeLocked = "1";
+    return;
+  }
+
+  if (select.dataset.scopeLocked === "1") {
+    select.disabled = false;
+    delete select.dataset.scopeLocked;
+  }
+}
+
+async function ensureViewerContext() {
+  if (window.__viewerContext && Array.isArray(window.__staffList) && window.__staffList.length) {
+    renderScheduleBarberOptions(window.__staffList);
+    applyViewerScheduleScope(window.__viewerContext);
+    return;
+  }
+
+  const [viewerRes, staffRes] = await Promise.all([
+    apiFetch(appendViewerParams(`${API}/viewer`)),
+    apiFetch(`${API}/staff`)
+  ]);
+
+  const viewerData = await viewerRes.json();
+  const staffData = await staffRes.json();
+
+  window.__viewerContext = viewerData.viewer || null;
+  window.__staffList = Array.isArray(staffData.staff) ? staffData.staff : [];
+
+  renderScheduleBarberOptions(window.__staffList);
+  applyViewerScheduleScope(window.__viewerContext);
+}
+
+window.loadData = async function loadData() {
+  clearBookMsg();
+  updateServiceHint();
+  updateServiceHint();
+
+  const date = document.getElementById("date").value;
+  const service = document.getElementById("service").value;
+  const slotsEl = document.getElementById("slots");
+  const schedEl = document.getElementById("schedule");
+
+  slotsEl.textContent = "Loading openings…";
+  schedEl.textContent = "Loading day ledger…";
+
+  try {
+    await ensureViewerContext();
+
+    const scheduleBarber = document.getElementById("scheduleBarber")?.value || "";
+    const scheduleUrl = appendViewerParams(
+      scheduleBarber
+        ? `${API}/schedule?date=${encodeURIComponent(date)}&barber_id=${encodeURIComponent(scheduleBarber)}`
+        : `${API}/schedule?date=${encodeURIComponent(date)}`
+    );
+
+    const [slotsRes, schedRes] = await Promise.all([
+      apiFetch(`${API}/slots?date=${encodeURIComponent(date)}&service_id=${encodeURIComponent(service)}`),
+      apiFetch(scheduleUrl)
+    ]);
+
+    const slots = await slotsRes.json();
+    const sched = await schedRes.json();
+    window.__lastScheduleData = sched;
+
+    lastSlotsData = slots;
+
+    renderSlots(slots);
+    renderSchedule(sched);
+    updateUpsellCounter(sched);
+    updateTimeOptions();
+  } catch (e) {
+    slotsEl.textContent = "Error loading slots: " + e;
+    schedEl.textContent = "Error loading schedule: " + e;
+  }
+}
+
+async function removeBlockById(barberId, blockId) {
+  clearBookMsg();
+
+  if (!barberId || !blockId) {
+    showBookMsg("Missing block information.", "bad");
+    return;
+  }
+
+  if (!confirm("Remove this blocked time?")) return;
+
+  showBookMsg("Removing blocked time…");
+
+  try {
+    const res = await apiFetch(`${API}/remove_block`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        barber_id: barberId,
+        block_id: blockId
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      showBookMsg(data.error || "Remove block failed.", "bad");
+      return;
+    }
+
+    showBookMsg(data.message || "Blocked time removed.", "ok");
+    await window.loadData();
+  } catch (e) {
+    showBookMsg("Remove block error: " + e, "bad");
+  } finally {
+    if (typeof clearBusy === "function") clearBusy();
+  }
+}
+
+
+async function cancelAppointment(appointmentId) {
+  clearBookMsg();
+
+  if (!appointmentId) {
+    showBookMsg("Missing appointment information.", "bad");
+    if (typeof clearBusy === "function") clearBusy();
+    return;
+  }
+
+  if (!confirm("Cancel this appointment?")) {
+    if (typeof clearBusy === "function") clearBusy();
+    return;
+  }
+
+  showBookMsg("Canceling appointment…");
+
+  try {
+    const res = await apiFetch(`${API}/cancel`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        appointment_id: appointmentId
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || !data.ok) {
+      showBookMsg(data.error || data.message || "Cancel failed.", "bad");
+      return;
+    }
+
+    showBookMsg(data.message || "Canceled successfully.", "ok");
+    await window.loadData();
+  } catch (e) {
+    showBookMsg("Cancel error: " + e, "bad");
+  } finally {
+    if (typeof clearBusy === "function") clearBusy();
+  }
+}
+
+async function editNotesById(appointmentId) {
+  clearBookMsg();
+
+  const currentNotes = (window.__apptNotes && Object.prototype.hasOwnProperty.call(window.__apptNotes, appointmentId))
+    ? window.__apptNotes[appointmentId]
+    : "";
+
+  const nextNotes = prompt("Edit notes:", currentNotes || "");
+  if (nextNotes === null) return;
+
+  showBookMsg("Updating notes…");
+
+  try {
+    const res = await apiFetch(`${API}/update_notes`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        appointment_id: appointmentId,
+        notes: nextNotes
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      showBookMsg(data.error || "Update notes failed.", "bad");
+      return;
+    }
+
+    showBookMsg(data.message || "Notes updated.", "ok");
+    await window.loadData();
+  } catch (e) {
+    showBookMsg("Update notes error: " + e, "bad");
+  } finally {
+    if (typeof clearBusy === "function") clearBusy();
+  }
+}
+
+async function submitBooking(ev) {
+  ev.preventDefault();
+  clearBookMsg();
+
+  const date = document.getElementById("date").value;
+  const service_id = document.getElementById("service").value;
+  const barber_id = document.getElementById("bookBarber").value;
+  const start_time = document.getElementById("bookTime").value;
+  const client_name = document.getElementById("clientName").value.trim();
+  const phone = document.getElementById("clientPhone").value.trim();
+  const notes = (document.getElementById("clientNotes")?.value || "").trim();
+
+  if (!start_time) {
+    showBookMsg("Pick a start time first.", "bad");
+    return;
+  }
+  if (!client_name) {
+    showBookMsg("Client name is required.", "bad");
+    return;
+  }
+  if (!phone) {
+    showBookMsg("Phone is required.", "bad");
+    return;
+  }
+
+  showBookMsg("Booking…");
+
+  try {
+    const res = await apiFetch(`${API}/book`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        date,
+        barber_id,
+        service_id,
+        start_time,
+        client_name,
+        phone,
+        notes
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.ok) {
+      showBookMsg(data.error || "Booking failed.", "bad");
+      return;
+    }
+
+    showBookMsg(data.message || "Booked successfully.", "ok");
+    document.getElementById("clientName").value = "";
+    document.getElementById("clientPhone").value = "";
+    const notesEl = document.getElementById("clientNotes");
+    if (notesEl) notesEl.value = "";
+    await window.loadData();
+  } catch (e) {
+    showBookMsg("Booking error: " + e, "bad");
+  }
+}
+
+document.getElementById("date").value = todayLocal();
+document.getElementById("loadBtn").addEventListener("click", window.loadData);
+document.getElementById("todayBtn").addEventListener("click", setTodayAndReload);
+document.getElementById("tomorrowBtn").addEventListener("click", setTomorrowAndReload);
+document.getElementById("plus7Btn").addEventListener("click", setPlus7AndReload);
+const block15Btn = document.getElementById("block15Btn");
+if (block15Btn) block15Btn.addEventListener("click", quickBlock15);
+
+const block30Btn = document.getElementById("block30Btn");
+if (block30Btn) block30Btn.addEventListener("click", quickBlock30);
+
+const block60Btn = document.getElementById("block60Btn");
+if (block60Btn) block60Btn.addEventListener("click", quickBlock60);
+
+const blockLunchBtn = document.getElementById("blockLunchBtn");
+if (blockLunchBtn) blockLunchBtn.addEventListener("click", quickLunchBlock);
+
+const blockBreakBtn = document.getElementById("blockBreakBtn");
+if (blockBreakBtn) blockBreakBtn.addEventListener("click", quickBreakBlock);
+
+const blockLateBtn = document.getElementById("blockLateBtn");
+if (blockLateBtn) blockLateBtn.addEventListener("click", quickRunningLateBlock);
+
+const blockOutTodayBtn = document.getElementById("blockOutTodayBtn");
+if (blockOutTodayBtn) blockOutTodayBtn.addEventListener("click", quickOutTodayBlock);
+
+const customBlockSubmitBtn = document.getElementById("customBlockSubmitBtn");
+if (customBlockSubmitBtn) customBlockSubmitBtn.addEventListener("click", submitCustomBlock);
+
+document.getElementById("refreshBookingBtn").addEventListener("click", window.loadData);
+document.getElementById("clearFormBtn").addEventListener("click", clearBookingForm);
+document.getElementById("bookBarber").addEventListener("change", updateTimeOptions);
+document.getElementById("scheduleBarber").addEventListener("change", window.loadData);
+function clearScheduleSearch() {
+  const el = document.getElementById("scheduleSearch");
+  if (el) el.value = "";
+  if (window.__lastScheduleData) renderSchedule(window.__lastScheduleData);
+}
+
+document.getElementById("scheduleSearch").addEventListener("input", () => {
+  if (window.__lastScheduleData) renderSchedule(window.__lastScheduleData);
+});
+document.getElementById("clearSearchBtn").addEventListener("click", clearScheduleSearch);
+document.getElementById("service").addEventListener("change", window.loadData);
+document.getElementById("date").addEventListener("change", window.loadData);
+document.getElementById("bookForm").addEventListener("submit", submitBooking);
+
+updateServiceHint();
+window.loadData();
+pingHealthStrip();
+setInterval(pingHealthStrip, 15000);
+</script>
+</div>
+
+<script>
+/* RC1 schedule decorator */
+(function () {
+  function badgeClass(text) {
+    const t = (text || "").trim().toLowerCase();
+    if (t === "booked") return "statusBadge status-booked";
+    if (t === "canceled" || t === "cancelled") return "statusBadge status-canceled";
+    if (t === "pending") return "statusBadge status-pending";
+    return "";
+  }
+
+  function titleCase(text) {
+    const t = (text || "").trim().toLowerCase();
+    if (!t) return "";
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  function decorateStatuses(root) {
+    root.querySelectorAll("td").forEach(td => {
+      const raw = td.textContent.trim();
+      const cls = badgeClass(raw);
+      if (!cls) return;
+      if (td.querySelector(".statusBadge")) return;
+      td.innerHTML = '<span class="' + cls + '">' + titleCase(raw) + '</span>';
+    });
+  }
+
+  function decorateButtons(root) {
+    root.querySelectorAll(".actionBtns button").forEach(btn => {
+      const t = btn.textContent.trim().toLowerCase();
+      btn.classList.add("miniBtn");
+      btn.classList.remove("miniBtn-danger", "miniBtn-primary", "miniBtn-neutral");
+
+      if (t.includes("cancel") || t.includes("delete") || t.includes("remove")) {
+        btn.classList.add("miniBtn-danger");
+      } else if (t.includes("move") || t.includes("reschedule") || t.includes("edit")) {
+        btn.classList.add("miniBtn-primary");
+      } else {
+        btn.classList.add("miniBtn-neutral");
+      }
+    });
+  }
+
+  function decorateSchedule() {
+    const root = document.getElementById("schedule");
+    if (!root) return;
+    decorateStatuses(root);
+    decorateButtons(root);
+  }
+
+  window.decorateSchedule = decorateSchedule;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    decorateSchedule();
+    const root = document.getElementById("schedule");
+    if (!root) return;
+    const obs = new MutationObserver(() => decorateSchedule());
+    obs.observe(root, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+
+<script>
+/* RC1 stat cards live updater */
+(function () {
+  function fmtDate(ymd) {
+    if (!ymd) return "—";
+    const d = new Date(ymd + "T12:00:00");
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+
+  function rowStatus(row) {
+    const badge = row.querySelector(".statusBadge");
+    if (badge) return badge.textContent.trim().toLowerCase();
+
+    for (const td of row.querySelectorAll("td")) {
+      const t = td.textContent.trim().toLowerCase();
+      if (t === "booked" || t === "canceled" || t === "cancelled" || t === "pending") {
+        return t;
+      }
+    }
+    return "";
+  }
+
+  function updateStats() {
+    const dateEl = document.getElementById("date");
+    const statDate = document.getElementById("statDate");
+    const statOpen = document.getElementById("statOpen");
+    const statBooked = document.getElementById("statBooked");
+    const statCanceled = document.getElementById("statCanceled");
+
+    if (!statDate || !statOpen || !statBooked || !statCanceled) return;
+
+    statDate.textContent = fmtDate(dateEl ? dateEl.value : "");
+
+    const openCount = document.querySelectorAll("#slots .pill").length;
+    statOpen.textContent = String(openCount);
+
+    let booked = 0;
+    let canceled = 0;
+
+    document.querySelectorAll("#schedule tbody tr").forEach(row => {
+      const st = rowStatus(row);
+      if (st === "booked") booked++;
+      if (st === "canceled" || st === "cancelled") canceled++;
+    });
+
+    statBooked.textContent = String(booked);
+    statCanceled.textContent = String(canceled);
+  }
+
+  window.updateSchedulerStats = updateStats;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateStats();
+
+    const schedule = document.getElementById("schedule");
+    const slots = document.getElementById("slots");
+    const dateEl = document.getElementById("date");
+
+    if (dateEl) dateEl.addEventListener("change", updateStats);
+
+    if (schedule) {
+      new MutationObserver(updateStats).observe(schedule, { childList:true, subtree:true });
+    }
+    if (slots) {
+      new MutationObserver(updateStats).observe(slots, { childList:true, subtree:true });
+    }
+  });
+})();
+</script>
+
+
+<script>
+/* RC1 empty state decorator */
+(function () {
+  function makeCard(title, body) {
+    return (
+      '<div class="emptyState">' +
+        '<div class="emptyState-title">' + title + '</div>' +
+        '<div class="emptyState-body">' + body + '</div>' +
+      '</div>'
+    );
+  }
+
+  function decorateBox(id, mode) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    if (el.querySelector("table") || el.querySelector(".pill") || el.querySelector(".emptyState")) {
+      return;
+    }
+
+    const raw = (el.textContent || "").trim();
+    if (!raw) return;
+
+    const low = raw.toLowerCase();
+
+    if (low.includes("loading")) {
+      el.innerHTML = makeCard(
+        "Loading the board",
+        "Pulling the latest chair activity now."
+      );
+      return;
+    }
+
+    if (low.includes("closed")) {
+      el.innerHTML = makeCard(
+        "Shop is closed",
+        "That day is outside business hours. Pick another day and the chair map will refresh."
+      );
+      return;
+    }
+
+    if (mode === "slots") {
+      el.innerHTML = makeCard(
+        "No chair openings yet",
+        "Try another service, barber, or day. The good news: at least nobody double-booked the universe."
+      );
+      return;
+    }
+
+    if (mode === "schedule") {
+      el.innerHTML = makeCard(
+        "Clean ledger",
+        "No appointments are showing for this view yet."
+      );
+    }
+  }
+
+  function decorateEmptyStates() {
+    decorateBox("slots", "slots");
+    decorateBox("schedule", "schedule");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    decorateEmptyStates();
+
+    const slots = document.getElementById("slots");
+    const schedule = document.getElementById("schedule");
+
+    if (slots) new MutationObserver(decorateEmptyStates).observe(slots, { childList:true, subtree:true });
+    if (schedule) new MutationObserver(decorateEmptyStates).observe(schedule, { childList:true, subtree:true });
+  });
+})();
+</script>
+
+    <div class="schedulerFooter">
+      <span class="pill">Goodfellas Barber Shop</span>
+      <span class="pill">(361) 765-3836</span>
+      <span class="pill">6062 Holly Rd, Corpus Christi, TX</span>
+      <span class="pill">Walk-ins welcome • Appointments preferred</span>
+    </div>
+
+
+<script>
+/* RC1 fetch busy decorator */
+(function () {
+  let pending = 0;
+  let activeBtn = null;
+  let activeText = "";
+
+  function setPageBusy(on) {
+    document.body.classList.toggle("pageBusy", !!on);
+  }
+
+  function markBusy(btn) {
+    if (!btn) return;
+    activeBtn = btn;
+    activeText = btn.textContent;
+    btn.classList.add("is-busy");
+    btn.disabled = true;
+    btn.textContent = "Working...";
+  }
+
+  function clearBusy() {
+    if (!activeBtn) return;
+    activeBtn.classList.remove("is-busy");
+    activeBtn.disabled = false;
+    activeBtn.textContent = activeText || activeBtn.textContent;
+    activeBtn = null;
+    activeText = "";
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    if (
+      btn.id === "loadBtn" ||
+      btn.id === "refreshBookingBtn" ||
+      btn.closest(".actionBtns")
+    ) {
+      markBusy(btn);
+    }
+  });
+
+  const bookForm = document.getElementById("bookForm");
+  if (bookForm) {
+    bookForm.addEventListener("submit", () => {
+      const btn = bookForm.querySelector('button[type="submit"]');
+      markBusy(btn);
+    });
+  }
+
+  const realFetch = window.fetch;
+  window.fetch = async function (...args) {
+    pending++;
+    setPageBusy(true);
+    try {
+      return await realFetch.apply(this, args);
+    } finally {
+      pending = Math.max(0, pending - 1);
+      if (pending === 0) {
+        setPageBusy(false);
+        setTimeout(clearBusy, 120);
+      }
+    }
+  };
+})();
+</script>
+
+
+<script>
+/* RC1 toast bridge */
+(function () {
+  function ensureWrap() {
+    let wrap = document.getElementById("toastWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "toastWrap";
+      wrap.className = "toastWrap";
+      document.body.appendChild(wrap);
+    }
+    return wrap;
+  }
+
+  function showToast(text, mode) {
+    const msg = (text || "").trim();
+    if (!msg) return;
+
+    const wrap = ensureWrap();
+    const el = document.createElement("div");
+    el.className = "toast " + (mode || "");
+
+    const title = document.createElement("div");
+    title.className = "toastTitle";
+    title.textContent = mode === "bad" ? "Shop Issue" : "Shop Updated";
+
+    const body = document.createElement("div");
+    body.className = "toastBody";
+    body.textContent = msg;
+
+    el.appendChild(title);
+    el.appendChild(body);
+    wrap.appendChild(el);
+
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  function hookStatus(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    let lastText = "";
+    const obs = new MutationObserver(() => {
+      const style = window.getComputedStyle(el);
+      const text = (el.textContent || "").trim();
+      const hidden = style.display === "none" || style.visibility === "hidden";
+
+      if (hidden || !text || text === lastText) return;
+      lastText = text;
+
+      const mode = el.classList.contains("bad") ? "bad" : "ok";
+      showToast(text, mode);
+    });
+
+    obs.observe(el, {
+      childList:true,
+      subtree:true,
+      characterData:true,
+      attributes:true,
+      attributeFilter:["class","style"]
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    hookStatus("topStatus");
+    hookStatus("bookMsg");
+  });
+})();
+</script>
+
+
+<script>
+/* RC1 manual request inbox logic */
+(function () {
+  function reqEsc(v) {
+    return String(v ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function requestBadge(status) {
+    const t = String(status || "").trim().toLowerCase();
+    if (t === "handled") return '<span class="statusBadge status-booked">Done</span>';
+    if (t === "needs_shop_confirmation") return '<span class="statusBadge status-pending">Needs Follow-Up</span>';
+    if (t === "canceled" || t === "cancelled") return '<span class="statusBadge status-canceled">Canceled</span>';
+    return '<span class="statusBadge status-pending">' + reqEsc(status || "Open") + '</span>';
+  }
+
+  function showRequestTopMsg(text, mode) {
+    const el = document.getElementById("topStatus");
+    if (!el) return;
+    el.style.display = "block";
+    el.textContent = text || "";
+    el.className = "msg " + (mode === "bad" ? "bad" : "ok");
+  }
+
+  function renderRequests(reqs, filterValue) {
+    const list = document.getElementById("requestList");
+    const pill = document.getElementById("requestCountPill");
+    if (!list || !pill) return;
+
+    const openCount = reqs.filter(r => String(r.status || "").toLowerCase() !== "handled").length;
+    pill.textContent = filterValue === "all" ? (reqs.length + " total") : (openCount + " open");
+
+    if (!reqs.length) {
+      list.innerHTML =
+        '<div class="emptyState">' +
+          '<div class="emptyState-title">No shop follow-ups</div>' +
+          '<div class="emptyState-body">Nothing needs shop follow-up in this view right now.</div>' +
+        '</div>';
+      return;
+    }
+
+    list.innerHTML = reqs.map(r => {
+      const rid = reqEsc(r.id || "");
+      const status = reqEsc(r.status || "");
+      const handled = String(r.status || "").toLowerCase() === "handled";
+      const staffNotes = reqEsc(r.staff_notes || "");
+      const notes = reqEsc(r.notes || "");
+      return (
+        '<div class="requestCard">' +
+          '<div class="requestHead">' +
+            '<div class="requestTitle">' + reqEsc(r.client_name || "Unknown Guest") + '</div>' +
+            requestBadge(status) +
+          '</div>' +
+          '<div class="requestMeta">' +
+            '<div><strong>Requested Service:</strong> ' + reqEsc(r.unlisted_service || "—") + '</div>' +
+            '<div><strong>Bookable Service:</strong> ' + reqEsc(r.listed_service_id || "—") + '</div>' +
+            '<div><strong>Date / Time:</strong> ' + reqEsc(r.date || "—") + ' at ' + reqEsc(r.time || "—") + '</div>' +
+            '<div><strong>Barber:</strong> ' + reqEsc(r.barber_id || "—") + '</div>' +
+            '<div><strong>Phone:</strong> ' + reqEsc(r.phone || "—") + '</div>' +
+            '<div><strong>Created:</strong> ' + reqEsc(r.created_at || "—") + '</div>' +
+            '<div><strong>Request ID:</strong> ' + rid + '</div>' +
+            '<div><strong>Guest Notes:</strong> ' + (notes || "—") + '</div>' +
+          '</div>' +
+          '<div class="requestStaff">' +
+            '<label>' +
+              '<span class="muted" style="font-size:13px;">Shop Notes</span>' +
+              '<textarea class="requestStaffNotes" data-request-id="' + rid + '" placeholder="Call back details, outcome, or special handling notes...">' + staffNotes + '</textarea>' +
+            '</label>' +
+          '</div>' +
+          '<div class="requestBtns actionBtns">' +
+            '<button class="miniBtn miniBtn-neutral" type="button" onclick="saveRequestNotes(\'' + rid + '\')">Save Shop Notes</button>' +
+            (
+              handled
+              ? '<button class="miniBtn miniBtn-primary" type="button" onclick="setRequestStatus(\'' + rid + '\', \'needs_shop_confirmation\')">Reopen</button>'
+              : '<button class="miniBtn miniBtn-primary" type="button" onclick="setRequestStatus(\'' + rid + '\', \'handled\')">Mark Done</button>'
+            ) +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  async function loadRequests() {
+    const filterEl = document.getElementById("requestFilter");
+    const filterValue = filterEl ? filterEl.value : "open";
+    const list = document.getElementById("requestList");
+    if (list) list.innerHTML = "Loading…";
+
+    try {
+      const res = await apiFetch(API + "/requests?status=" + encodeURIComponent(filterValue), { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "request load failed");
+      renderRequests(data.requests || [], filterValue);
+    } catch (e) {
+      if (list) {
+        list.innerHTML =
+          '<div class="emptyState">' +
+            '<div class="emptyState-title">Could not load requests</div>' +
+            '<div class="emptyState-body">' + reqEsc(String(e)) + '</div>' +
+          '</div>';
+      }
+      showRequestTopMsg("Could not load follow-ups.", "bad");
+    }
+  }
+
+  async function postRequestUpdate(payload) {
+    const res = await apiFetch(API + "/request_update", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "request update failed");
+    return data;
+  }
+
+  async function postRequestCreate(payload) {
+    const res = await apiFetch(API + "/request_create", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "request create failed");
+    return data;
+  }
+
+  function showIntakeReplyMsg(text, mode) {
+    const el = document.getElementById("intakeReplyMsg");
+    if (!el) return;
+    el.style.display = "block";
+    el.textContent = text || "";
+    el.className = "msg " + (mode === "bad" ? "bad" : "ok");
+  }
+
+  async function postVoicePaperIntake(payload) {
+    const res = await apiFetch(`${APP_PROTO}//${API_HOST}:8892/chat`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "voice/paper intake failed");
+    return data;
+  }
+
+  window.sendVoicePaperIntake = async function () {
+    const sessionIdEl = document.getElementById("intakeSessionId");
+    const transcriptEl = document.getElementById("intakeTranscript");
+
+    const rawSessionId = sessionIdEl ? sessionIdEl.value.trim() : "";
+    const transcript = transcriptEl ? transcriptEl.value.trim() : "";
+    const sessionId = rawSessionId || ("voice_paper_" + Date.now());
+
+    if (!transcript) {
+      showIntakeReplyMsg("Paste intake text first.", "bad");
+      return;
+    }
+
+    try {
+      const data = await postVoicePaperIntake({
+        session_id: sessionId,
+        message: transcript
+      });
+
+      if (sessionIdEl && !rawSessionId) sessionIdEl.value = sessionId;
+      showIntakeReplyMsg(data.reply || "Intake sent.", "ok");
+
+      if (typeof loadRequests === "function") await loadRequests();
+      if (typeof loadActivity === "function") await loadActivity();
+    } catch (e) {
+      showIntakeReplyMsg("Could not send intake text.", "bad");
+    }
+  };
+
+  (function () {
+    const box = document.getElementById("intakeTranscript");
+    const micBtn = document.getElementById("intakeMicBtn");
+    const voicePill = document.getElementById("intakeVoicePill");
+    if (!box || !micBtn || !voicePill) return;
+
+    const supportsMediaRecording =
+      !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+    function setVoicePill(text, mode) {
+      voicePill.textContent = text;
+      voicePill.className = "voicePill " + mode;
+    }
+
+    async function blobToBase64(blob) {
+      const buf = await blob.arrayBuffer();
+      let binary = "";
+      const bytes = new Uint8Array(buf);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    async function transcribeBlob(blob, mimeType) {
+      const audio_b64 = await blobToBase64(blob);
+      const res = await apiFetch(IS_CF_ADMIN ? "https://adminapi.example.com/transcribe_audio" : `${APP_PROTO}//${API_HOST}:8895/transcribe_audio`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          audio_b64: audio_b64,
+          mime_type: mimeType
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "transcription failed");
+      }
+      return String(data.text || "").trim();
+    }
+
+    if (!supportsMediaRecording) {
+      micBtn.disabled = true;
+      micBtn.textContent = "🎙 Unavailable";
+      setVoicePill("Audio capture unavailable here", "bad");
+      return;
+    }
+
+    let isRecording = false;
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let currentStage = "idle";
+    let autoStopTimer = null;
+
+    function clearAutoStopTimer() {
+      if (autoStopTimer) {
+        clearTimeout(autoStopTimer);
+        autoStopTimer = null;
+      }
+    }
+
+    function stopTracks() {
+      if (mediaStream) {
+        try {
+          mediaStream.getTracks().forEach(t => t.stop());
+        } catch (_) {}
+        mediaStream = null;
+      }
+    }
+
+    async function beginRecording(stage) {
+      if (isRecording) return;
+
+      audioChunks = [];
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        let options = {};
+        if (window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+          options.mimeType = "audio/webm;codecs=opus";
+        } else if (window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported("audio/webm")) {
+          options.mimeType = "audio/webm";
+        }
+
+        currentStage = stage;
+        mediaRecorder = new MediaRecorder(mediaStream, options);
+
+        mediaRecorder.ondataavailable = function (event) {
+          if (event.data && event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstart = function () {
+          isRecording = true;
+          clearAutoStopTimer();
+
+          if (stage === "confirm") {
+            micBtn.textContent = "■ Listening for Yes/No";
+            setVoicePill("Listening for yes/no…", "live");
+            showIntakeReplyMsg("Say yes to confirm or no to cancel.", "ok");
+            autoStopTimer = setTimeout(() => {
+              try { if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop(); } catch (_) {}
+            }, 4000);
+            return;
+          }
+
+          micBtn.textContent = "■ Listening";
+          setVoicePill("Listening…", "live");
+          showIntakeReplyMsg("Tell me what to book or block. I’ll listen once, then ask for yes or no.", "ok");
+          autoStopTimer = setTimeout(() => {
+            try { if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop(); } catch (_) {}
+          }, 14000);
+        };
+
+        mediaRecorder.onerror = function () {
+          clearAutoStopTimer();
+          isRecording = false;
+          currentStage = "idle";
+          micBtn.textContent = "🎙 Tap to Talk";
+          setVoicePill("Audio error", "bad");
+
+          if (stage === "confirm") {
+            showIntakeReplyMsg("Voice confirmation failed. Use Yes/No buttons or try again.", "bad");
+          } else {
+            showIntakeReplyMsg("Audio capture failed. Try again.", "bad");
+          }
+
+          stopTracks();
+        };
+
+        mediaRecorder.onstop = async function () {
+          clearAutoStopTimer();
+          isRecording = false;
+          micBtn.textContent = "🎙 Tap to Talk";
+
+          const finishedStage = currentStage;
+          currentStage = "idle";
+
+          try {
+            const mimeType = mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : "audio/webm";
+            const blob = new Blob(audioChunks, { type: mimeType });
+            stopTracks();
+
+            if (!blob.size) {
+              setVoicePill("No audio captured", "bad");
+              showIntakeReplyMsg("No audio was captured. Tap to talk and try again.", "bad");
+              return;
+            }
+
+            setVoicePill(finishedStage === "confirm" ? "Checking yes/no…" : "Transcribing…", "live");
+            const text = await transcribeBlob(blob, mimeType);
+
+            if (finishedStage === "command") {
+              box.value = text;
+
+              if (!text) {
+                setVoicePill("Didn’t catch that", "bad");
+                showIntakeReplyMsg("I didn’t catch that. Tap to talk and try again.", "bad");
+                setVoiceConfirmRowVisible(false);
+                return;
+              }
+
+              await window.prefillVoiceIntentFromTranscript();
+              const readiness = window.getPendingVoiceReadiness
+                ? window.getPendingVoiceReadiness()
+                : { ready: true, message: "" };
+
+              if (!readiness.ready) {
+                setVoicePill("Needs review", "bad");
+                setVoiceConfirmRowVisible(false);
+                showIntakeReplyMsg(
+                  readiness.message || "Booking details still need review before confirming.",
+                  "bad"
+                );
+                return;
+              }
+
+              const summary = window.describePendingVoiceAction
+                ? window.describePendingVoiceAction()
+                : "Say yes to confirm or no to cancel.";
+
+              setVoicePill("Awaiting yes/no", "ok");
+              showIntakeReplyMsg(summary, "ok");
+
+              speakVoiceAssist(summary, () => {
+                beginRecording("confirm");
+              });
+              return;
+            }
+
+            if (window.voiceTextLooksAffirmative && window.voiceTextLooksAffirmative(text)) {
+              setVoicePill("Confirming…", "live");
+              showIntakeReplyMsg("Confirmed. Applying it now…", "ok");
+              await window.commitPendingVoiceAction();
+              return;
+            }
+
+            if (window.voiceTextLooksNegative && window.voiceTextLooksNegative(text)) {
+              setVoicePill("Canceled", "ok");
+              window.cancelPendingVoiceAction();
+              return;
+            }
+
+            setVoicePill("Awaiting yes/no", "bad");
+            setVoiceConfirmRowVisible(true);
+            showIntakeReplyMsg(`I heard "${text}". Say yes or no, or use the buttons.`, "bad");
+          } catch (err) {
+            setVoicePill("Transcription failed", "bad");
+            if (finishedStage === "confirm") {
+              showIntakeReplyMsg("Could not process the yes/no confirmation. Use the buttons or try again.", "bad");
+            } else {
+              showIntakeReplyMsg("Could not transcribe audio. Try again or use manual controls.", "bad");
+            }
+          } finally {
+            audioChunks = [];
+            mediaRecorder = null;
+          }
+        };
+
+        mediaRecorder.start();
+      } catch (err) {
+        clearAutoStopTimer();
+        isRecording = false;
+        currentStage = "idle";
+        micBtn.textContent = "🎙 Tap to Talk";
+        setVoicePill("Mic unavailable", "bad");
+        showIntakeReplyMsg("Microphone access failed. Check permissions and try again.", "bad");
+        stopTracks();
+      }
+    }
+
+    micBtn.addEventListener("click", async function () {
+      if (isRecording && mediaRecorder) {
+        try { mediaRecorder.stop(); } catch (_) {}
+        return;
+      }
+
+      try { if (typeof primeVoiceAssistSpeech === "function") primeVoiceAssistSpeech(); } catch (_) {}
+
+      if (window.cancelPendingVoiceAction) window.cancelPendingVoiceAction(true);
+      await beginRecording("command");
+    });
+  })();
+
+  function intakeTranscriptText() {
+    const el = document.getElementById("intakeTranscript");
+    return el ? String(el.value || "").trim() : "";
+  }
+
+  function titleCaseWords(text) {
+    return String(text || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(" ");
+  }
+
+  function extractPhoneFromTranscript(text) {
+  const src = String(text || "");
+  let m = src.match(/\b(?:\+?1[-.\s]?)?(\d{3})[-.\s]?(\d{3})[-.\s]?(\d{4})\b/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+
+  const digitWordMap = {
+    zero: "0", oh: "0", o: "0",
+    one: "1", two: "2", three: "3", four: "4", five: "5",
+    six: "6", seven: "7", eight: "8", nine: "9"
+  };
+
+  function parseSpokenNumberPhrase(raw) {
+    const units = {
+      zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+      six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+      thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+      eighteen: 18, nineteen: 19
+    };
+    const tens = {
+      twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50,
+      sixty: 60, seventy: 70, eighty: 80, ninety: 90
+    };
+
+    const tokens = String(raw || "")
+      .toLowerCase()
+      .replace(/-/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+
+    let total = 0;
+    let current = 0;
+    let used = false;
+
+    for (const tok of tokens) {
+      if (tok === "and") continue;
+      if (/^\d+$/.test(tok)) {
+        current += parseInt(tok, 10);
+        used = true;
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(units, tok)) {
+        current += units[tok];
+        used = true;
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(tens, tok)) {
+        current += tens[tok];
+        used = true;
+        continue;
+      }
+      if (tok === "hundred") {
+        current = current ? current * 100 : 100;
+        used = true;
+        continue;
+      }
+      if (tok === "thousand") {
+        total += (current || 1) * 1000;
+        current = 0;
+        used = true;
+        continue;
+      }
+    }
+
+    if (!used) return "";
+    return String(total + current);
+  }
+
+  function formatIfTenDigits(rawDigits) {
+    const digits = String(rawDigits || "").replace(/\D/g, "");
+    const normalized = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+    if (normalized.length !== 10) return "";
+    return `${normalized.slice(0, 3)}-${normalized.slice(3, 6)}-${normalized.slice(6)}`;
+  }
+
+  const low = src.toLowerCase();
+  m = low.match(/\b(?:(?:phone|film|cell|mobile|callback|call\s*back)\s+number|number)(?:\s+is)?\s+(.{8,120})$/i);
+  if (!m) return "";
+
+  const tail = String(m[1] || "").trim();
+
+  const directDigitDigits = tail
+    .toLowerCase()
+    .replace(/\b(zero|oh|o|one|two|three|four|five|six|seven|eight|nine)\b/g, w => digitWordMap[w] || "")
+    .replace(/\D/g, "");
+  const directDigitFormatted = formatIfTenDigits(directDigitDigits);
+  if (directDigitFormatted) return directDigitFormatted;
+
+  let parts = tail.split(/\s*,\s*/).filter(Boolean);
+  if (parts.length < 3) {
+    parts = tail.split(/\s+(?:and|then)\s+/).filter(Boolean);
+  }
+
+  if (parts.length >= 3) {
+    const grouped = parts.slice(0, 3).map(part => parseSpokenNumberPhrase(part)).join("");
+    const groupedFormatted = formatIfTenDigits(grouped);
+    if (groupedFormatted) return groupedFormatted;
+  }
+
+  return "";
+}
+
+  function parseSpokenTimeTo24(raw) {
+  const s = String(raw || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\b(a|p)\.?\s*m\.?\b/g, "$1m")
+    .replace(/\bo'?clock\b/g, "")
+    .replace(/\bish\b/g, "")
+    .replace(/\bhours?\b/g, "")
+    .replace(/\./g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (/^\d{3,4}$/.test(s)) {
+    const digits = s.padStart(4, "0");
+    const hh = parseInt(digits.slice(0, 2), 10);
+    const mm = parseInt(digits.slice(2), 10);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return "";
+    return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+  }
+
+  let m = s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
+  if (m && m[3]) {
+    let hh = parseInt(m[1], 10);
+    const mm = m[2] ? m[2] : "00";
+    const ap = m[3] || "";
+
+    if (ap === "pm" && hh < 12) hh += 12;
+    if (ap === "am" && hh === 12) hh = 0;
+    if (hh < 0 || hh > 23) return "";
+
+    return String(hh).padStart(2, "0") + ":" + mm;
+  }
+
+  function digitToken(tok) {
+    const map = { zero: "0", oh: "0", o: "0" };
+    if (/^\d$/.test(tok)) return tok;
+    return map[tok] || "";
+  }
+
+  m = s.match(/^(\d{1,2})(?:\s+(oh|zero|o|\d))(?:\s+(oh|zero|o|\d))(?:\s+(oh|zero|o|\d))?\s*(am|pm)$/);
+  if (m) {
+    let hh = parseInt(m[1], 10);
+    const ap = m[5];
+    const minuteDigits = [m[2], m[3], m[4]].filter(Boolean).map(digitToken).join("");
+    const mm = minuteDigits.slice(-2).padStart(2, "0");
+
+    if (ap === "pm" && hh < 12) hh += 12;
+    if (ap === "am" && hh === 12) hh = 0;
+    if (hh < 0 || hh > 23) return "";
+
+    return `${String(hh).padStart(2, "0")}:${mm}`;
+  }
+
+  const hourWords = {
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+    seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12
+  };
+  const minuteUnits = {
+    zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+    six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+    thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+    eighteen: 18, nineteen: 19
+  };
+  const minuteTens = {
+    twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50
+  };
+
+  function parseMinuteWords(words) {
+    const toks = words.filter(Boolean);
+    if (!toks.length) return 0;
+
+    if (toks.every(t => Object.prototype.hasOwnProperty.call(minuteUnits, t)) && toks.length <= 2) {
+      return parseInt(toks.map(t => String(minuteUnits[t])).join(""), 10);
+    }
+
+    let total = 0;
+    for (const tok of toks) {
+      if (Object.prototype.hasOwnProperty.call(minuteUnits, tok)) {
+        total += minuteUnits[tok];
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(minuteTens, tok)) {
+        total += minuteTens[tok];
+        continue;
+      }
+      return NaN;
+    }
+    return total;
+  }
+
+  m = s.match(/^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+([a-z]+(?:\s+[a-z]+){0,2}))?\s*(am|pm)$/);
+  if (m) {
+    let hh = hourWords[m[1]];
+    const ap = m[3];
+    const minuteWords = String(m[2] || "").trim().split(/\s+/).filter(Boolean);
+    const minuteVal = parseMinuteWords(minuteWords);
+    if (!Number.isFinite(minuteVal) || minuteVal < 0 || minuteVal > 59) return "";
+
+    if (ap === "pm" && hh < 12) hh += 12;
+    if (ap === "am" && hh === 12) hh = 0;
+
+    return `${String(hh).padStart(2, "0")}:${String(minuteVal).padStart(2, "0")}`;
+  }
+
+  return "";
+}
+
+  function extractTimeFromTranscript(text) {
+  const src = String(text || "")
+    .toLowerCase()
+    .replace(/\b(a|p)\.?\s*m\.?\b/g, "$1m")
+    .replace(/\bo'?clock\b/g, "")
+    .replace(/\./g, " ");
+
+  let m = src.match(/\b(?:at|around|for)\s+(\d{3,4}|\d{1,2}(?::\d{2})?\s*(?:am|pm)(?:ish)?)\b/i);
+  if (m) return parseSpokenTimeTo24(m[1]);
+
+  m = src.match(/\bfor\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s+at\s+(\d{3,4}|\d{1,2}(?::\d{2})?\s*(?:am|pm)(?:ish)?)\b/i);
+  if (m) return parseSpokenTimeTo24(m[1]);
+
+  m = src.match(/\b(\d{3,4})\s*hours\b/i);
+  if (m) return parseSpokenTimeTo24(m[1]);
+
+  m = src.match(/\b(\d{1,2}(?:\s+(?:oh|zero|o|\d)){2,3}\s*(?:am|pm))\b/i);
+  if (m) return parseSpokenTimeTo24(m[1]);
+
+  m = src.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i);
+  if (m) return parseSpokenTimeTo24(m[1]);
+
+  m = src.match(/\b((?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+(?:oh|zero|o|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty)){0,2}\s*(?:am|pm))\b/i);
+  if (m) return parseSpokenTimeTo24(m[1]);
+
+  return "";
+}
+
+  function extractBlockRangeFromTranscript(text) {
+    const m = String(text || "").match(/\bfrom\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s+(?:to|-)\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/i);
+    if (!m) return { start: "", end: "" };
+    return {
+      start: parseSpokenTimeTo24(m[1]),
+      end: parseSpokenTimeTo24(m[2])
+    };
+  }
+
+  function extractBarberFromTranscript(text) {
+    const low = String(text || "").toLowerCase();
+    if (/\blucy\b/.test(low)) return "lucy";
+    if (/\bryan\b/.test(low)) return "ryan";
+    return "";
+  }
+
+  function extractServiceFromTranscript(text) {
+    const low = String(text || "").toLowerCase();
+    if (/\bclassic haircut\b|\bclassic cut\b/.test(low)) return "classic_cut";
+    if (/\bskin fade\b/.test(low)) return "skin_fade";
+    if (/\bcut and beard\b|\bhaircut and beard\b/.test(low)) return "cut_and_beard";
+    if (/\bbeard trim\b|\bbeard cleanup\b/.test(low)) return "beard_trim";
+    return "";
+  }
+
+  function extractNotesFromTranscript(text) {
+    const m = String(text || "").match(/\bnotes?\b[:\-\s]+(.+)$/i);
+    return m ? String(m[1] || "").trim() : "";
+  }
+
+  function extractGuestNameFromTranscript(text) {
+  const src = String(text || "");
+
+  function cleanCandidate(raw) {
+    const candidate = titleCaseWords(
+      String(raw || "")
+        .replace(/^(?:(?:today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|am|pm)\b[\s,]*)+/i, "")
+        .trim()
+    );
+    if (!candidate) return "";
+    if (/^(Lucy|Ryan)$/i.test(candidate)) return "";
+    return candidate;
+  }
+
+  let m = src.match(/\bname is\s+([a-z][a-z'\-]*(?:\s+[a-z][a-z'\-]*){1,3})\b/i);
+  if (m) {
+    const candidate = cleanCandidate(m[1]);
+    if (candidate) return candidate;
+  }
+
+  const matches = [...src.matchAll(/\bfor\s+([a-z][a-z'\-]*(?:\s+[a-z][a-z'\-]*){1,3})\s+(?:at\b|phone\b|film\b|notes?\b|$)/ig)];
+  if (matches.length) {
+    const candidate = cleanCandidate(matches[matches.length - 1][1]);
+    if (candidate) return candidate;
+  }
+
+  m = src.match(/\b([a-z][a-z'\-]+(?:\s+[a-z][a-z'\-]+){1,2})(?=,?\s+(?:phone|film)\b)/i);
+  if (m) {
+    const candidate = cleanCandidate(m[1]);
+    if (candidate) return candidate;
+  }
+
+  m = src.match(/(?:^|[.\s])([A-Z][a-z'\-]+(?:\s+[A-Z][a-z'\-]+){1,2})(?=,?\s+(?:phone|film)\b|$)/);
+  if (m) {
+    const candidate = cleanCandidate(m[1]);
+    if (candidate) return candidate;
+  }
+
+  return "";
+}
+
+  function setSelectValueIfPresent(id, value) {
+    const el = document.getElementById(id);
+    if (!el || !value) return false;
+    const has = Array.from(el.options || []).some(opt => opt.value === value);
+    if (!has) return false;
+    el.value = value;
+    return true;
+  }
+
+
+  function formatYMDLocal(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function extractDateFromTranscript(text) {
+    const src = String(text || "");
+    const low = src.toLowerCase();
+    const currentDateEl = document.getElementById("date");
+    const base = currentDateEl && currentDateEl.value
+      ? new Date(currentDateEl.value + "T12:00:00")
+      : new Date();
+
+    if (/\btoday\b/.test(low)) {
+      return formatYMDLocal(base);
+    }
+
+    if (/\btomorrow\b/.test(low)) {
+      const d = new Date(base);
+      d.setDate(d.getDate() + 1);
+      return formatYMDLocal(d);
+    }
+
+    let m = low.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+    if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+
+    m = low.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}))?\b/);
+    if (m) {
+      const mm = String(parseInt(m[1], 10)).padStart(2, "0");
+      const dd = String(parseInt(m[2], 10)).padStart(2, "0");
+      const yy = m[3] || String(base.getFullYear());
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    const monthMap = {
+      january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+      july: 7, august: 8, september: 9, october: 10, november: 11, december: 12
+    };
+
+    m = low.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(20\d{2}))?\b/);
+    if (m) {
+      const mm = String(monthMap[m[1]]).padStart(2, "0");
+      const dd = String(parseInt(m[2], 10)).padStart(2, "0");
+      const yy = m[3] || String(base.getFullYear());
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    return "";
+  }
+
+  window.prefillBlockFromTranscript = async function () {
+    const text = intakeTranscriptText();
+    if (!text) {
+      showIntakeReplyMsg("Paste or record transcript text first.", "bad");
+      return;
+    }
+
+    const barberId = extractBarberFromTranscript(text);
+    const dateValue = extractDateFromTranscript(text);
+    const range = extractBlockRangeFromTranscript(text);
+    const singleTime = extractTimeFromTranscript(text);
+    const notes = extractNotesFromTranscript(text);
+    const low = String(text || "").toLowerCase();
+
+    let label = "Custom Block";
+    if (low.includes("lunch")) label = "Lunch";
+    else if (low.includes("break")) label = "Break";
+    else if (low.includes("running late") || low.includes("late")) label = "Running Late";
+    else if (low.includes("out today")) label = "Out Today";
+
+    let startTime = range.start || singleTime || "";
+    let endTime = range.end || "";
+
+    if (startTime && !endTime) {
+      let mins = 30;
+      if (label === "Break") mins = 15;
+      else if (label === "Lunch") mins = 60;
+      else if (label === "Out Today") mins = 60;
+      endTime = addMinutesHHMM(startTime, mins);
+    }
+
+    const dateEl = document.getElementById("date");
+    if (dateEl && dateValue) dateEl.value = dateValue;
+
+    if (barberId) setSelectValueIfPresent("bookBarber", barberId);
+
+    const startEl = document.getElementById("customBlockStart");
+    const endEl = document.getElementById("customBlockEnd");
+    const labelEl = document.getElementById("customBlockLabel");
+    const notesEl = document.getElementById("customBlockNotes");
+
+    if (startEl) startEl.value = "";
+    if (endEl) endEl.value = "";
+    if (labelEl) labelEl.value = "Custom Block";
+    if (notesEl) notesEl.value = "";
+
+    if (startEl && startTime) startEl.value = startTime;
+    if (endEl && endTime) endEl.value = endTime;
+    if (labelEl) labelEl.value = label;
+    if (notesEl) {
+      const existing = String(notesEl.value || "").trim();
+      if (notes) notesEl.value = notes;
+      else if (!existing && startTime) notesEl.value = `Heard requested time: ${startTime}`;
+    }
+
+    if (!startTime || !endTime) {
+      const msg = "I filled what I could. Add block start and end time.";
+      showIntakeReplyMsg(msg, "bad");
+      showBookMsg(msg, "bad");
+      return;
+    }
+
+    const msg = "Block details prefilled for review.";
+    showIntakeReplyMsg(msg, "ok");
+    showBookMsg(msg, "ok");
+  };
+
+  window.prefillBookingFromTranscript = async function () {
+    const text = intakeTranscriptText();
+    if (!text) {
+      showIntakeReplyMsg("Paste or record transcript text first.", "bad");
+      return;
+    }
+
+    const sessionIdEl = document.getElementById("intakeSessionId");
+    const rawSessionId = sessionIdEl ? sessionIdEl.value.trim() : "";
+    const sessionId = rawSessionId || ("desk_intake_" + Date.now());
+
+    try {
+      const res = await apiFetch(`${APP_PROTO}//${API_HOST}:8892/desk_intake_parse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, message: text })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "desk intake parse failed");
+      }
+
+      if (sessionIdEl && !rawSessionId) {
+        sessionIdEl.value = sessionId;
+      }
+
+      document.getElementById("clientName").value = "";
+      document.getElementById("clientPhone").value = "";
+      const notesBox = document.getElementById("clientNotes");
+      if (notesBox) notesBox.value = "";
+      const timeBox = document.getElementById("bookTime");
+      if (timeBox) timeBox.value = "";
+
+      const dateEl = document.getElementById("date");
+      if (data.date && dateEl) dateEl.value = data.date;
+      if (data.service_id) setSelectValueIfPresent("service", data.service_id);
+      if (data.barber_id) setSelectValueIfPresent("bookBarber", data.barber_id);
+
+      if (typeof updateServiceHint === "function") updateServiceHint();
+      if (typeof window.loadData === "function") await window.loadData();
+
+      if (data.client_name) document.getElementById("clientName").value = data.client_name;
+      if (data.phone) document.getElementById("clientPhone").value = data.phone;
+
+      const notesEl = document.getElementById("clientNotes");
+      if (notesEl) {
+        const parts = [];
+        const existing = String(notesEl.value || "").trim();
+        if (existing) parts.push(existing);
+        if (data.note && !parts.includes(data.note)) parts.push(data.note);
+        notesEl.value = parts.join(" | ");
+      }
+
+      const timeEl = document.getElementById("bookTime");
+      if (timeEl) timeEl.value = "";
+
+      if (data.matched_slot) {
+        setSelectValueIfPresent("bookTime", data.matched_slot);
+        if (timeEl) timeEl.value = data.matched_slot;
+      }
+
+      const missing = Array.isArray(data.missing) ? data.missing : [];
+      if (missing.length) {
+        const msg = `Prefilled what I could. Missing: ${missing.join(", ")}.`;
+        showIntakeReplyMsg(msg, "bad");
+        showBookMsg(msg, "bad");
+        return;
+      }
+
+      if (data.matched_slot) {
+        const msg = data.message || "Booking details ready for review.";
+        showIntakeReplyMsg(msg, "ok");
+        showBookMsg(msg, "ok");
+        return;
+      }
+
+      let msg = data.message || "Prefilled booking details for review.";
+      if (Array.isArray(data.alternatives) && data.alternatives.length) {
+        msg += ` Open slots: ${data.alternatives.join(", ")}.`;
+      }
+
+      showIntakeReplyMsg(msg, "bad");
+      showBookMsg(msg, "bad");
+      if (timeEl) timeEl.focus();
+    } catch (e) {
+      showIntakeReplyMsg("Could not parse booking intake.", "bad");
+      showBookMsg("Could not parse booking intake.", "bad");
+    }
+  };
+
+  window.__voiceAssistSpeechPrimed = window.__voiceAssistSpeechPrimed || false;
+  window.__voiceAssistVoices = window.__voiceAssistVoices || [];
+
+  function stopVoiceAssistSpeech() {
+    try {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+  }
+
+  function refreshVoiceAssistVoices() {
+    try {
+      if (!window.speechSynthesis) return [];
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length) window.__voiceAssistVoices = voices;
+      return voices;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function waitForVoiceAssistVoices(timeoutMs) {
+    let voices = refreshVoiceAssistVoices();
+    const started = Date.now();
+    while (!voices.length && (Date.now() - started) < timeoutMs) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      voices = refreshVoiceAssistVoices();
+    }
+    return voices;
+  }
+
+  function chooseVoiceAssistVoice(voices) {
+    const list = Array.isArray(voices) ? voices : [];
+    return (
+      list.find(v => /^en(-|_)/i.test(v.lang || "") && /google|microsoft|english/i.test(v.name || "")) ||
+      list.find(v => /^en(-|_)/i.test(v.lang || "")) ||
+      list.find(v => v.default) ||
+      list[0] ||
+      null
+    );
+  }
+
+  function primeVoiceAssistSpeech() {
+    try {
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === "undefined") return;
+      if (window.__voiceAssistSpeechPrimed) return;
+
+      refreshVoiceAssistVoices();
+      try { window.speechSynthesis.resume(); } catch (_) {}
+
+      const utter = new SpeechSynthesisUtterance(" ");
+      utter.volume = 0;
+      utter.rate = 1;
+      utter.pitch = 1;
+      utter.onend = () => { window.__voiceAssistSpeechPrimed = true; };
+      utter.onerror = () => { window.__voiceAssistSpeechPrimed = true; };
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      window.__voiceAssistSpeechPrimed = true;
+    } catch (_) {}
+  }
+
+  async function speakVoiceAssist(text, ondone) {
+    const msg = String(text || "").trim();
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof ondone === "function") {
+        setTimeout(ondone, 150);
+      }
+    };
+
+    if (!msg) {
+      finish();
+      return;
+    }
+
+    try {
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === "undefined") {
+        finish();
+        return;
+      }
+
+      stopVoiceAssistSpeech();
+
+      try { window.speechSynthesis.resume(); } catch (_) {}
+      const voices = await waitForVoiceAssistVoices(5000);
+      const chosen = chooseVoiceAssistVoice(voices);
+      let retried = false;
+
+      const speakOnce = (line) => {
+        const utter = new SpeechSynthesisUtterance(String(line || "").trim());
+        utter.lang = (chosen && chosen.lang) ? chosen.lang : "en-US";
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        utter.onend = finish;
+        utter.onerror = (e) => {
+          const code = e && e.error ? String(e.error) : "unknown";
+          if (!retried && (code === "synthesis-failed" || code === "interrupted" || code === "canceled")) {
+            retried = true;
+            setTimeout(() => speakOnce("Say yes to confirm or no to cancel."), 250);
+            return;
+          }
+          finish();
+        };
+
+        try {
+          window.speechSynthesis.cancel();
+          try { window.speechSynthesis.resume(); } catch (_) {}
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          finish();
+        }
+      };
+
+      speakOnce(msg);
+    } catch (_) {
+      finish();
+    }
+  }
+
+  window.__pendingVoiceAction = window.__pendingVoiceAction || null;
+
+  function setVoiceConfirmRowVisible(show) {
+    const row = document.getElementById("voiceConfirmRow");
+    if (row) row.style.display = show ? "flex" : "none";
+  }
+
+  function selectedText(id, fallback) {
+    const el = document.getElementById(id);
+    const txt = el && el.selectedOptions && el.selectedOptions[0]
+      ? String(el.selectedOptions[0].textContent || "").trim()
+      : "";
+    return txt || fallback;
+  }
+
+  function voiceIntentKindFromTranscript(text) {
+    const low = String(text || "").toLowerCase();
+    if (/\b(block|lunch|break|running late|out today)\b/.test(low)) return "block";
+    return "booking";
+  }
+
+  window.describePendingVoiceAction = function () {
+    const pending = window.__pendingVoiceAction;
+    if (!pending) return "";
+
+    if (pending.kind === "block") {
+      const barber = selectedText("bookBarber", "the selected barber");
+      const start = document.getElementById("customBlockStart")?.value || "an unknown start";
+      const end = document.getElementById("customBlockEnd")?.value || "an unknown end";
+      const label = (document.getElementById("customBlockLabel")?.value || "").trim();
+      return `I heard a block for ${barber} from ${start} to ${end}${label ? ` for ${label}` : ""}. Say yes to confirm or no to cancel.`;
+    }
+
+    const guest = (document.getElementById("clientName")?.value || "the guest").trim();
+    const barber = selectedText("bookBarber", "the selected barber");
+    const date = document.getElementById("date")?.value || "the selected day";
+    const time = document.getElementById("bookTime")?.value || "a manual time";
+    const service = selectedText("service", "the selected service");
+    return `I heard a booking for ${guest} with ${barber} on ${date} at ${time} for ${service}. Say yes to confirm or no to cancel.`;
+  };
+
+  window.getPendingVoiceReadiness = function () {
+    const pending = window.__pendingVoiceAction;
+    if (!pending) {
+      return { ready: false, message: "Nothing is waiting for confirmation." };
+    }
+
+    if (pending.kind === "block") {
+      const start = document.getElementById("customBlockStart")?.value || "";
+      const end = document.getElementById("customBlockEnd")?.value || "";
+      if (!start || !end) {
+        return { ready: false, message: "Block details still need review before confirming." };
+      }
+      return { ready: true, message: "" };
+    }
+
+    const startTime = document.getElementById("bookTime")?.value || "";
+    const clientName = (document.getElementById("clientName")?.value || "").trim();
+    const phone = (document.getElementById("clientPhone")?.value || "").trim();
+
+    const missing = [];
+    if (!startTime) missing.push("time");
+    if (!clientName) missing.push("guest name");
+    if (!phone) missing.push("phone");
+
+    if (!missing.length) {
+      return { ready: true, message: "" };
+    }
+
+    return {
+      ready: false,
+      message: `Booking details still need review before confirming. Missing: ${missing.join(", ")}.`
+    };
+  };
+
+  window.voiceTextLooksAffirmative = function (text) {
+    const low = String(text || "").toLowerCase();
+    return /\b(yes|yeah|yep|confirm|confirmed|correct|do it|book it|block it|sounds good|that\'s right|that is right)\b/.test(low);
+  };
+
+  window.voiceTextLooksNegative = function (text) {
+    const low = String(text || "").toLowerCase();
+    return /\b(no|nope|cancel|stop|wrong|do not|don\'t)\b/.test(low);
+  };
+
+  window.cancelPendingVoiceAction = function (silent) {
+    stopVoiceAssistSpeech();
+    window.__pendingVoiceAction = null;
+    setVoiceConfirmRowVisible(false);
+    if (!silent) {
+      showIntakeReplyMsg("Voice action canceled. The fields stay filled for review.", "ok");
+    }
+  };
+
+  window.prefillVoiceIntentFromTranscript = async function () {
+    const text = intakeTranscriptText();
+    if (!text) {
+      showIntakeReplyMsg("Paste or record transcript text first.", "bad");
+      return "";
+    }
+
+    const kind = voiceIntentKindFromTranscript(text);
+    if (kind === "block") {
+      await window.prefillBlockFromTranscript();
+    } else {
+      await window.prefillBookingFromTranscript();
+    }
+
+    window.__pendingVoiceAction = { kind, transcript: text };
+    setVoiceConfirmRowVisible(true);
+    return kind;
+  };
+
+  window.commitPendingVoiceAction = async function () {
+    const pending = window.__pendingVoiceAction;
+    if (!pending) {
+      showIntakeReplyMsg("Nothing is waiting for confirmation.", "bad");
+      return;
+    }
+
+    stopVoiceAssistSpeech();
+
+    if (pending.kind === "block") {
+      const start = document.getElementById("customBlockStart")?.value || "";
+      const end = document.getElementById("customBlockEnd")?.value || "";
+      if (!start || !end) {
+        showIntakeReplyMsg("Block details still need review before confirming.", "bad");
+        return;
+      }
+      await submitCustomBlock();
+      window.cancelPendingVoiceAction(true);
+      return;
+    }
+
+    const startTime = document.getElementById("bookTime")?.value || "";
+    const clientName = (document.getElementById("clientName")?.value || "").trim();
+    const phone = (document.getElementById("clientPhone")?.value || "").trim();
+
+    if (!startTime || !clientName || !phone) {
+      showIntakeReplyMsg("Booking details still need review before confirming.", "bad");
+      return;
+    }
+
+    await submitBooking({ preventDefault() {} });
+    window.cancelPendingVoiceAction(true);
+  };
+
+  window.createReviewRequest = async function () {
+    const clientName = document.getElementById("newReqClientName")?.value.trim() || "";
+    const phone = document.getElementById("newReqPhone")?.value.trim() || "";
+    const unlistedService = document.getElementById("newReqUnlistedService")?.value.trim() || "";
+    const listedServiceId = document.getElementById("newReqListedService")?.value || "";
+    const date = document.getElementById("newReqDate")?.value || "";
+    const time = document.getElementById("newReqTime")?.value || "";
+    const barberId = document.getElementById("newReqBarber")?.value || "";
+    const notes = document.getElementById("newReqNotes")?.value.trim() || "";
+
+    if (!clientName || !phone || !unlistedService || !listedServiceId || !date || !time || !barberId) {
+      showRequestTopMsg("Fill in all request fields before creating a follow-up.", "bad");
+      return;
+    }
+
+    try {
+      await postRequestCreate({
+        session_id: "ui_review_create",
+        status: "needs_shop_confirmation",
+        unlisted_service: unlistedService,
+        listed_service_id: listedServiceId,
+        date: date,
+        time: time,
+        barber_id: barberId,
+        client_name: clientName,
+        phone: phone,
+        notes: notes
+      });
+
+      document.getElementById("newReqClientName").value = "";
+      document.getElementById("newReqPhone").value = "";
+      document.getElementById("newReqUnlistedService").value = "";
+      document.getElementById("newReqDate").value = "";
+      document.getElementById("newReqTime").value = "";
+      document.getElementById("newReqNotes").value = "";
+
+      showRequestTopMsg("Review request created.", "ok");
+      await loadRequests();
+    } catch (e) {
+      showRequestTopMsg("Could not create follow-up request.", "bad");
+    }
+  };
+
+  window.saveRequestNotes = async function (requestId) {
+    const ta = document.querySelector('.requestStaffNotes[data-request-id="' + requestId + '"]');
+    const staffNotes = ta ? ta.value : "";
+    try {
+      await postRequestUpdate({ request_id: requestId, staff_notes: staffNotes });
+      showRequestTopMsg("Shop notes saved.", "ok");
+      await loadRequests();
+    } catch (e) {
+      showRequestTopMsg("Could not save shop notes.", "bad");
+    }
+  };
+
+  window.setRequestStatus = async function (requestId, status) {
+    const ta = document.querySelector('.requestStaffNotes[data-request-id="' + requestId + '"]');
+    const staffNotes = ta ? ta.value : "";
+    try {
+      await postRequestUpdate({ request_id: requestId, status: status, staff_notes: staffNotes });
+      showRequestTopMsg(status === "handled" ? "Follow-up marked done." : "Follow-up reopened.", "ok");
+      await loadRequests();
+    } catch (e) {
+      showRequestTopMsg("Could not update follow-up status.", "bad");
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const refreshBtn = document.getElementById("refreshRequestsBtn");
+    const filterEl = document.getElementById("requestFilter");
+    const createBtn = document.getElementById("createRequestBtn");
+    const intakeBtn = document.getElementById("sendIntakeBtn");
+    const prefillBookingBtn = document.getElementById("prefillBookingBtn");
+    const prefillBlockBtn = document.getElementById("prefillBlockBtn");
+    const confirmVoiceActionBtn = document.getElementById("confirmVoiceActionBtn");
+    const cancelVoiceActionBtn = document.getElementById("cancelVoiceActionBtn");
+
+    if (refreshBtn) refreshBtn.addEventListener("click", loadRequests);
+    if (filterEl) filterEl.addEventListener("change", loadRequests);
+    if (createBtn) createBtn.addEventListener("click", window.createReviewRequest);
+    if (intakeBtn) intakeBtn.addEventListener("click", window.sendVoicePaperIntake);
+    if (prefillBookingBtn) prefillBookingBtn.addEventListener("click", window.prefillBookingFromTranscript);
+    if (prefillBlockBtn) prefillBlockBtn.addEventListener("click", window.prefillBlockFromTranscript);
+    if (confirmVoiceActionBtn) confirmVoiceActionBtn.addEventListener("click", window.commitPendingVoiceAction);
+    if (cancelVoiceActionBtn) cancelVoiceActionBtn.addEventListener("click", () => window.cancelPendingVoiceAction());
+
+    loadRequests();
+  });
+})();
+</script>
+
+
+<script>
+/* RC1 recent activity logic */
+(function () {
+  function actEsc(v) {
+    return String(v ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function prettyBarberName(v) {
+    const s = String(v || "").trim();
+    if (!s) return "Barber";
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function parseBlockId(blockId) {
+    const parts = String(blockId || "").split(":");
+    if (parts.length < 5 || parts[0] !== "block") return null;
+    return {
+      barber_id: parts[1] || "",
+      date: parts[2] || "",
+      start_time: parts[3] || "",
+      end_time: parts[4] || ""
+    };
+  }
+
+  function eventTitle(kind) {
+    return {
+      book: "Booked",
+      update_notes: "Notes Updated",
+      cancel: "Canceled",
+      reschedule: "Rescheduled",
+      request_create: "Follow-Up Request Created",
+      request_update: "Follow-Up Request Updated",
+      block_time: "Blocked Time Added",
+      remove_block: "Blocked Time Removed"
+    }[kind] || (kind || "Event");
+  }
+
+  function eventBody(e) {
+    const k = String(e.kind || "");
+    if (k === "book") {
+      return actEsc((e.client_name || "Guest") + " • " + (e.service_id || "service") + " • " + (e.date || "—") + " at " + (e.start_time || "—"));
+    }
+    if (k === "update_notes") {
+      return actEsc("Appointment " + (e.appointment_id || "—") + " notes changed.");
+    }
+    if (k === "cancel") {
+      return actEsc("Appointment " + (e.appointment_id || "—") + " was canceled.");
+    }
+    if (k === "reschedule") {
+      return actEsc("Appointment " + (e.appointment_id || "—") + " moved to " + (e.date || "—") + " at " + (e.start_time || "—") + ".");
+    }
+    if (k === "request_create") {
+      const req = (e.response && e.response.request) ? e.response.request : {};
+      const who = prettyBarberName(e.barber_id || req.barber_id || "");
+      const guest = String(e.client_name || req.client_name || "Guest");
+      const service = String(e.listed_service_id || req.listed_service_id || e.unlisted_service || req.unlisted_service || "service");
+      const requested = String(e.unlisted_service || req.unlisted_service || "").trim();
+      const note = String(e.notes || req.notes || "").trim();
+      const when = (e.date || req.date || "—") + " at " + (e.time || req.time || "—");
+
+      return actEsc(
+        who + " follow-up request for " + guest +
+        " on " + when +
+        " (" + service + ")" +
+        (requested ? " — requested: " + requested : "") +
+        (note ? " — " + note : ".")
+      );
+    }
+    if (k === "request_update") {
+      const req = (e.response && e.response.request) ? e.response.request : {};
+      const who = prettyBarberName(req.barber_id || "");
+      const guest = String(req.client_name || "Guest");
+      const when = (req.date || "—") + " at " + (req.time || "—");
+      const status = String(e.status || req.status || "").trim();
+      const note = String(e.staff_notes || req.staff_notes || "").trim();
+
+      let msg = who + " updated follow-up for " + guest + " on " + when;
+      if (status) msg += " (" + status + ")";
+      if (note) msg += " — " + note;
+      else msg += ".";
+
+      return actEsc(msg);
+    }
+    if (k === "block_time") {
+      const who = prettyBarberName(e.barber_id);
+      const label = String(e.label || "Blocked Time");
+      const note = String(e.notes || "").trim();
+      return actEsc(who + " blocked " + (e.start_time || "—") + "-" + (e.end_time || "—") + " on " + (e.date || "—") + " (" + label + ")" + (note ? " — " + note : "."));
+    }
+    if (k === "remove_block") {
+      const parsed = parseBlockId(e.block_id);
+      const who = prettyBarberName((e.barber_id || (parsed && parsed.barber_id) || ""));
+      if (parsed) {
+        return actEsc(who + " removed blocked time " + (parsed.start_time || "—") + "-" + (parsed.end_time || "—") + " on " + (parsed.date || "—") + ".");
+      }
+      return actEsc(who + " removed blocked time " + (e.block_id || "—") + ".");
+    }
+    return actEsc(JSON.stringify(e));
+  }
+
+  function renderActivity(events) {
+    const list = document.getElementById("activityList");
+    if (!list) return;
+
+    if (!events.length) {
+      list.innerHTML =
+        '<div class="emptyState">' +
+          '<div class="emptyState-title">No recent activity</div>' +
+          '<div class="emptyState-body">Nothing has hit the shop ledger recently.</div>' +
+        '</div>';
+      return;
+    }
+
+    list.innerHTML = events.map(e =>
+      '<div class="activityCard">' +
+        '<div class="activityHead">' +
+          '<div class="activityTitle">' + actEsc(eventTitle(e.kind)) + '</div>' +
+          '<span class="pill">' + actEsc(e.ts || "—") + '</span>' +
+        '</div>' +
+        '<div class="activityBody">' + eventBody(e) + '</div>' +
+      '</div>'
+    ).join("");
+  }
+
+  async function loadActivity() {
+    const list = document.getElementById("activityList");
+    if (list) list.innerHTML = "Loading…";
+
+    try {
+      const res = await apiFetch(API + "/events?limit=12", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "activity load failed");
+      renderActivity(data.events || []);
+    } catch (e) {
+      if (list) {
+        list.innerHTML =
+          '<div class="emptyState">' +
+            '<div class="emptyState-title">Could not load activity</div>' +
+            '<div class="emptyState-body">' + actEsc(String(e)) + '</div>' +
+          '</div>';
+      }
+    }
+  }
+
+  function moveActivityPanel() {
+    const activityCard = document.getElementById("refreshActivityBtn")?.closest(".card");
+    const ledgerCard = document.getElementById("schedule")?.closest(".card");
+    if (!activityCard || !ledgerCard) return;
+    if (ledgerCard.nextElementSibling === activityCard) return;
+    ledgerCard.insertAdjacentElement("afterend", activityCard);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("refreshActivityBtn");
+    if (btn) btn.addEventListener("click", loadActivity);
+    moveActivityPanel();
+    loadActivity();
+    setInterval(loadActivity, 15000);
+  });
+})();
+</script>
+
+
+<div class="citadel-footer">
+  Powered by <span>Citadel-AI</span>
+</div>
+
+</body>
+</html>
